@@ -118,7 +118,7 @@ const cards = document.getElementById("cards");
   d.innerHTML = `<h2></h2>` + c.html; d.querySelector("h2").textContent = c.title; cards.appendChild(d); });
 function view(v){
   document.querySelectorAll("#views button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
-  const d = 1.9 * Math.max(W, H, D) + 300;
+  const d = 2.5 * Math.max(W, H, D) + 300;  // far enough that tall models fit the stage
   const at = {iso:[-d*.55,d*.38,d*.75], front:[0,0,d], left:[-d,0,0], right:[d,0,0], top:[0,d,0.01], back:[0,30,-d]}[v];
   cam.position.set(at[0], at[1] - 0.1*H, at[2]); ctl.target.set(0, -0.1*H, 0); ctl.update();
 }

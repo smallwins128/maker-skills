@@ -47,15 +47,19 @@ Or copy `plugins/maker-skills/skills/*` into `~/.claude/skills/`.
 Then just talk: *"lofi a wall shelf for 3 plants, 900 wide"*, *"inspector for this build123d model"*,
 *"make a 5 s teaser flicking between this photo and the navy render"*.
 
-**Needs:** Python 3 + `build123d` (CAD), Node + `playwright` (renders), and for photo shots
-`opencv-python-headless pillow numpy imageio-ffmpeg trimesh`. On macOS, headless Chromium can't launch
-inside Claude Code's sandbox, so allow those commands to run unsandboxed.
+**Setup is automatic.** On first use Claude runs the skill's `scripts/setup.sh`: one venv in `~/.maker-skills/`
+with build123d, trimesh, Playwright + Chromium (and OpenCV/ffmpeg for reels). All it needs is any `python3` and
+internet; if your Python is older than 3.10 it fetches 3.12 for you. No Node, no Homebrew. On macOS, approve the
+setup and render commands to run outside Claude Code's sandbox (headless Chromium can't start inside it).
+
+**First thing to try:** *"show me the cad-inspect demo"*. You get a to-scale lo-fi sheet and a 3D inspector of a
+600 × 900 plywood wall shelf with passing design checks, then Claude asks what you want to build.
 
 ## Layout
 ```
 plugins/maker-skills/skills/
-  cad-inspect/   SKILL.md · LEARNINGS.md · assets/ (lo-fi CSS, inspector template + packer, screenshot scripts, examples)
-  maker-reel/    SKILL.md · LEARNINGS.md · references/ · scripts/ (render_reel.js, photo_match/, assembly/) · templates/
+  cad-inspect/   SKILL.md · LEARNINGS.md · scripts/ (setup.sh, shot.py) · assets/ (starter shelf, lo-fi CSS, inspector template + packer, examples)
+  maker-reel/    SKILL.md · LEARNINGS.md · references/ · scripts/ (setup.sh, render_reel.py, photo_match/, assembly/) · templates/
 ```
 
 MIT licensed. Made by a PM who can't stop building things. Issues and your own LEARNINGS lines are welcome.

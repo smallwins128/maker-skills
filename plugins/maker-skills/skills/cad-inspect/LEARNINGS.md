@@ -3,7 +3,7 @@
 Dated lines, newest last. Add one after each run when something surprised you.
 
 - 2026-10-30: headless Chromium in a locked-down network can't reach cdnjs; route three.js to a local
-  `npm pack three@0.128.0` copy with Playwright (`shot_inspector.js` does this: pass the folder holding `three/package`).
+  `npm pack three@0.128.0` copy with Playwright (route `**/three.min.js` to it in `scripts/shot.py`).
 - 2026-11-03: build123d `Plane(x_dir, z_dir)` sets y_dir = z × x. Check it before trusting a profile: a (z, y)
   outline extruded on `Plane(x_dir=(0,0,1), z_dir=(1,0,0))` comes out upside down (use x_dir=(0,0,-1) and negate z).
   The overlap check missed it because the flipped part sat below the bench, so also check each part's bounding box.

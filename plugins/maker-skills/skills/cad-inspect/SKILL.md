@@ -10,6 +10,14 @@ inspector, then STLs or cut files. This skill is the standard for both pages and
 
 > Read `LEARNINGS.md` in this folder before starting; it overrides the steps below.
 
+## First run: set up once
+Check for `~/.maker-skills/venv/bin/python`. If it's missing, run `bash scripts/setup.sh` from this skill's folder
+(`--reel` adds the reel packages). It needs only some `python3` and internet: it fetches Python 3.12 with uv if the
+system one is older, installs build123d, trimesh, shapely, numpy and Playwright with Chromium into that venv, and
+prints `MAKER_PY=...`. Use that python for every script below. On macOS, run setup and anything that opens Chromium
+outside Claude Code's sandbox (the Chromium download and launch both fail inside it); ask the user to approve that.
+If setup fails, show the user the last lines of output and the fix it suggests; don't hand-install pieces.
+
 ## Rules
 - **Lo-fi first, CAD only on the user's "go".** Big changes go back to lo-fi; small ones go straight to the next CAD run.
 - **One page per stage, one link:** republish the same lo-fi file and the same inspector file every round
@@ -23,23 +31,29 @@ inspector, then STLs or cut files. This skill is the standard for both pages and
 - **Keep the fastener list short:** reuse the sizes already in the design before adding a new one.
 
 ## Steps: lo-fi sheet
-1. Copy `assets/examples/cedar_lofi_v10.py` as the starting generator. Keep its helpers (`e()`, `rect`, `place`,
-   hex fill, outline with fillets) and replace the geometry block. Page CSS is `assets/lofi_sheet.css`
-   (a drafting sheet, light and dark).
+1. Copy `assets/starter/shelf_lofi.py` as the starting generator (self-contained: constants, `rect`, `hdim`,
+   `vdim`, one combined SVG, notes). Page CSS is `assets/lofi_sheet.css` (a drafting sheet, light and dark).
+   `assets/examples/cedar_lofi_v10.py` is a richer real example (hex fill, filleted outlines, callouts) to borrow from.
 2. Views: the profile that matters most (to scale, with dims and labels), then details (sections pulled apart),
    then plans. Notes: what changed, how it holds together, need your call, placeholders.
-3. Render once with `assets/shot_lofi.js` (one screenshot per `.view`), fix clipping or overlaps, then share.
+3. Check it with `$MAKER_PY scripts/shot.py lofi page.html shots/` (one PNG per `.view`), read the PNGs, fix
+   clipping or overlaps, then share.
 
 ## Steps: CAD run + inspector
-1. Model in build123d (or any CAD that exports STL): constants on top, one function per part, `assembly()`
+1. Copy `assets/starter/shelf_cad.py` (build123d, a working example of everything below). Model with
+   constants on top, one function per part, `assembly()`
    returning made and bought stand-ins, and `checks()` that at least does pairwise overlap (bounding-box
    prefilter, then volume), bed or sheet fit, and the design's own clearances. Print PASS/FAIL.
 2. `--stl` writes one STL per part plus `summary.json` in the shape `assets/pack_inspector.py` documents
-   (groups with colours, parts with explode vectors, checks, cards). `assets/examples/cedar_web.py` is a small example.
-3. `python3 assets/pack_inspector.py summary.json <stl dir> page.html`, screenshot once with
-   `assets/shot_inspector.js`, then share `page.html` (on claude.ai, publish it as an Artifact; it has no doctype
+   (groups with colours, parts with explode vectors, checks, cards). Models over ±327 mm need `"q": 25`.
+3. `$MAKER_PY assets/pack_inspector.py summary.json <stl dir> page.html`, check it with
+   `$MAKER_PY scripts/shot.py inspector page.html shots/`, then share `page.html` (on claude.ai, publish it as an Artifact; it has no doctype
    on purpose, keep it that way).
 4. Commit the model and generator.
+
+## Try it
+`$MAKER_PY assets/starter/shelf_cad.py --stl out/shelf`, then pack and shoot it as above: a 600 x 900 wall
+shelf with three passing checks. A good first message to a new user is that demo plus "what do you want to build?"
 
 ## Done when
 The user has the current lo-fi or inspector link, every check passes (or the failures are named), and the open
