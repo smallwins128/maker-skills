@@ -1,0 +1,8 @@
+{
+  "name": "maker-skills",
+  "owner": { "name": "smallwins128" },
+  "plugins": [
+    { "name": "maker-skills", "source": "./plugins/maker-skills",
+      "description": "Lo-fi sheets + 3D CAD inspectors, and build-in-public reels, for physical projects." }
+  ]
+}

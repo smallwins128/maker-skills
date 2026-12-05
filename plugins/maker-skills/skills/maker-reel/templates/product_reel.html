@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1080,height=1920">
+<title>Product Reel</title>
+<!--
+  gtm-reel product template: a can wrapped in its real flat label art, on a wet studio floor.
+  Everything brand-specific (label image, colours, captions, hero claims, end card) lives in
+  reel.json next to this page, so brand files never need to enter git. See the reel.example.json
+  next to this template. Contract for render_reel.js: window.seek(t), window.REEL, window.READY.
+-->
+<style>
+  @font-face{font-family:Outfit;font-weight:400;src:url(fonts/outfit-latin-400-normal.woff2) format('woff2')}
+  @font-face{font-family:Outfit;font-weight:600;src:url(fonts/outfit-latin-600-normal.woff2) format('woff2')}
+  @font-face{font-family:Outfit;font-weight:800;src:url(fonts/outfit-latin-800-normal.woff2) format('woff2')}
+  @font-face{font-family:Outfit;font-weight:900;src:url(fonts/outfit-latin-900-normal.woff2) format('woff2')}
+  html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#5e060d}
+  #bg{position:absolute;inset:0}
+  canvas{position:absolute;inset:0;display:block}
+  #ui{position:absolute;inset:0;pointer-events:none;font-family:Outfit,system-ui,sans-serif;color:#fff}
+  #scrim{position:absolute;left:0;right:0;top:0;height:640px;background:linear-gradient(rgba(30,0,4,.42),rgba(30,0,4,0))}
+  .cap{position:absolute;left:70px;right:70px;top:170px;text-align:center;opacity:0}
+  .big{font-weight:800;font-size:132px;line-height:.98;letter-spacing:-2px;text-shadow:0 6px 30px rgba(40,0,6,.45)}
+  .sub{margin-top:26px;font-weight:600;font-size:50px;letter-spacing:1px;opacity:.92}
+  #end{position:absolute;left:0;right:0;top:150px;text-align:center;opacity:0}
+  #end .brand{font-weight:900;font-size:200px;letter-spacing:4px;line-height:1}
+  #end .name{margin-top:18px;font-weight:800;font-size:96px;line-height:1}
+  #end .sub{margin-top:30px;font-size:44px}
+  #end .url{display:inline-block;margin-top:34px;padding:14px 40px;border-radius:60px;font-weight:600;font-size:42px;letter-spacing:1px}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+            "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="bg"></div>
+<div id="ui"><div id="scrim"></div><div id="caps"></div>
+  <div id="end"><div class="brand"></div><div class="name"></div><div class="sub"></div><div class="url"></div></div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+const C = await (await fetch('reel.json')).json();
+const P = C.palette, CAN = C.can;
+const W = 1080, H = 1920, DUR = 15, FPS = 30;
+const RENDER = location.search.includes('render');
+
+// ---------- helpers ----------
+const clamp = (x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const lerp = (a,b,k)=>a+(b-a)*k;
+const E = {
+  lin:k=>k,
+  io:k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,          // in-out cubic: moves
+  out:k=>1-Math.pow(1-k,3),                           // ease-out: hero push-in
+  q:k=>k<.5?16*k**5:1-Math.pow(-2*k+2,5)/2,            // quintic: the one whip
+  back:k=>{const c=1.70158,c3=c+1;return 1+c3*Math.pow(k-1,3)+c*Math.pow(k-1,2);},
+};
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+// keyframe track: [{t, v:[..], e:'io'}], segment uses the ease of the key it moves TO
+function track(keys){return t=>{
+  if(t<=keys[0].t)return keys[0].v; const last=keys[keys.length-1]; if(t>=last.t)return last.v;
+  let i=0; while(keys[i+1].t<t)i++; const a=keys[i],b=keys[i+1];
+  const k=E[b.e||'io']((t-a.t)/(b.t-a.t)); return a.v.map((x,j)=>lerp(x,b.v[j],k));};}
+// a body dropped from height h at tl=0, bouncing with restitution e under gravity g
+function bounce(tl,h,g,e){ if(tl<=0)return h; const T0=Math.sqrt(2*h/g); if(tl<T0)return h-.5*g*tl*tl;
+  let tau=tl-T0, v=e*Math.sqrt(2*g*h); while(v>3){const d=2*v/g; if(tau<d)return v*tau-.5*g*tau*tau; tau-=d; v*=e;} return 0;}
+
+// ---------- renderer / scene ----------
+document.getElementById('bg').style.background =
+  `radial-gradient(120% 70% at 50% 38%, ${P.bg0} 0%, ${P.bg1} 45%, ${P.bg2} 100%)`;
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true, preserveDrawingBuffer:true});
+renderer.setPixelRatio(1); renderer.setSize(W,H); renderer.setClearColor(0x000000,0);
+renderer.autoClear=false;
+renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=.95;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+document.body.insertBefore(renderer.domElement, document.getElementById('ui'));
+
+const scene=new THREE.Scene(), floorScene=new THREE.Scene();
+const pmrem=new THREE.PMREMGenerator(renderer);
+scene.environment=pmrem.fromScene(new RoomEnvironment(),0.04).texture;
+const cam=new THREE.PerspectiveCamera(38,W/H,0.5,500);
+
+scene.add(new THREE.HemisphereLight(0xfff2ee, 0x7a0a12, 0.45));
+const key=new THREE.DirectionalLight(0xfff4ea, 1.7); key.position.set(-18,30,26); scene.add(key);
+const rimL=new THREE.DirectionalLight(0xffc4cc, 3.2); rimL.position.set(-26,14,-18); scene.add(rimL);
+const rimR=new THREE.DirectionalLight(0xffd6dc, 3.6); rimR.position.set(26,18,-14); scene.add(rimR);
+const fill=new THREE.PointLight(0xff8f9a, 260, 60, 1.6); fill.position.set(10,6,18); scene.add(fill);
+
+const world=new THREE.Group(); scene.add(world);
+
+// ---------- floor (drawn over the mirrored pass, fades into the backdrop) ----------
+{
+  const m=new THREE.ShaderMaterial({transparent:true, depthWrite:false,
+    uniforms:{near:{value:new THREE.Color(P.floorNear)}, far:{value:new THREE.Color(P.floorFar)}},
+    vertexShader:`varying vec3 wp; void main(){ vec4 w=modelMatrix*vec4(position,1.); wp=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
+    fragmentShader:`uniform vec3 near, far; varying vec3 wp;
+      void main(){ float d=length(wp.xz-vec2(-3.,0.));
+        vec3 c=mix(near,far,smoothstep(6.,55.,d));
+        float a=mix(.62,.9,smoothstep(4.,30.,d))*(1.-smoothstep(55.,110.,d));
+        gl_FragColor=vec4(c,a); #include <colorspace_fragment>
+      }`});
+  const f=new THREE.Mesh(new THREE.PlaneGeometry(400,400),m); f.rotation.x=-Math.PI/2; floorScene.add(f);
+}
+function shadowDisc(r,op){
+  const cv=document.createElement('canvas'); cv.width=cv.height=128; const g=cv.getContext('2d');
+  const gr=g.createRadialGradient(64,64,0,64,64,64); gr.addColorStop(0,'rgba(20,0,2,1)'); gr.addColorStop(.45,'rgba(20,0,2,.6)'); gr.addColorStop(1,'rgba(20,0,2,0)');
+  g.fillStyle=gr; g.fillRect(0,0,128,128);
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(r*2,r*2), new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),transparent:true,opacity:op,depthWrite:false}));
+  m.rotation.x=-Math.PI/2; m.position.y=.02; floorScene.add(m); return m;
+}
+
+// ---------- the can ----------
+const labelTex=await new THREE.TextureLoader().loadAsync(C.label);
+labelTex.colorSpace=THREE.SRGBColorSpace; labelTex.anisotropy=renderer.capabilities.getMaxAnisotropy();
+const metal=new THREE.MeshStandardMaterial({color:0xdedfe4, metalness:1, roughness:.22, envMapIntensity:1.3});
+const can=new THREE.Group(); world.add(can);
+const R=CAN.r, Y0=CAN.labelY0, Y1=CAN.labelY1;
+const label=new THREE.Mesh(new THREE.CylinderGeometry(R,R,Y1-Y0,128,1,true,Math.PI,Math.PI*2),
+  new THREE.MeshPhysicalMaterial({map:labelTex, roughness:.5, clearcoat:.35, clearcoatRoughness:.25, envMapIntensity:.3}));
+label.position.y=(Y0+Y1)/2; can.add(label);
+const lathe=(pts)=>new THREE.Mesh(new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),96),metal);
+can.add(lathe([[0,.5],[1.7,.12],[2.0,0],[2.3,.05],[2.55,.3],[R,Y0+.02]]));
+const TOP=Y1+.95;
+can.add(lathe([[R,Y1-.02],[R-.03,Y1+.2],[R-.3,Y1+.7],[R-.36,TOP-.12],[R-.3,TOP],[R-.42,TOP+.04],[R-.52,TOP-.1],[R-.55,TOP-.3]]));
+const LID=TOP-.3, lidR=R-.55;
+const lid=new THREE.Mesh(new THREE.CircleGeometry(lidR,64), metal); lid.rotation.x=-Math.PI/2; lid.position.y=LID; can.add(lid);
+const mouth=new THREE.Mesh(new THREE.CircleGeometry(1,32), new THREE.MeshBasicMaterial({color:0x1a0204}));
+mouth.rotation.x=-Math.PI/2; mouth.position.set(0,LID+.01,lidR*.62); can.add(mouth);
+const hinge=new THREE.Group(); hinge.position.set(0,LID+.06,lidR*.12); can.add(hinge);
+const tab=new THREE.Mesh(new RoundedBoxGeometry(1.0,.07,1.9,2,.03), metal); tab.position.z=-.55; hinge.add(tab);
+const rivet=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.1,16), metal); rivet.position.set(0,LID+.05,lidR*.12); can.add(rivet);
+// condensation: the can is cold, so it is wet from the first frame
+const dropMat=new THREE.MeshPhysicalMaterial({color:0xffffff, transparent:true, opacity:.16, roughness:.03, clearcoat:1, envMapIntensity:1.6});
+function droplets(n, seed, rOf, y0, y1, parent){
+  const r=rng(seed), mesh=new THREE.InstancedMesh(new THREE.SphereGeometry(1,10,8),dropMat,n), o=new THREE.Object3D();
+  for(let i=0;i<n;i++){ const th=r()*Math.PI*2, y=lerp(y0,y1,r()), s=.025+Math.pow(r(),4)*.09, rr=rOf(y);
+    o.position.set(rr*Math.sin(th),y,rr*Math.cos(th)); o.rotation.set(0,th,0); o.scale.set(s,s*1.25,s*.45); o.updateMatrix(); mesh.setMatrixAt(i,o.matrix);}
+  parent.add(mesh); return mesh;
+}
+droplets(900, 7, ()=>R+.01, Y0+.1, Y1-.05, can);
+const canShadow=shadowDisc(R*2.1,.85);
+
+// ---------- seeds (arils) ----------
+const arilGeo=new THREE.IcosahedronGeometry(1,2);
+{ const p=arilGeo.attributes.position; for(let i=0;i<p.count;i++){ const y=p.getY(i), k=1-.33*Math.max(0,y);
+  p.setXYZ(i,p.getX(i)*k*.8,y,p.getZ(i)*k); } arilGeo.computeVertexNormals(); }
+const arilMat=new THREE.MeshPhysicalMaterial({color:new THREE.Color(P.seed), roughness:.12, clearcoat:1, clearcoatRoughness:.05,
+  sheen:.6, sheenColor:new THREE.Color(0xff6a7a), emissive:new THREE.Color(0x3a0006), envMapIntensity:1.6});
+const GLASS_X=C.glassX;
+const rain=[]; { const r=rng(42); while(rain.length<C.seeds){
+  const x=lerp(-15,9,r()), z=lerp(-9,7,r());
+  if(Math.hypot(x,z)<R+.9) continue;                                  // never under the can
+  if(x<-2.6 && Math.abs(z)<4.6) continue;                              // keep the glass lane clear
+  rain.push({x,z,t0:r()*1.55,h:24+r()*10,s:.36+r()*.12,rx:r()*6,ry:r()*6,sp:(r()-.5)*14,vx:(r()-.5)*3,vz:(r()-.5)*3}); } }
+const rainMesh=new THREE.InstancedMesh(arilGeo,arilMat,rain.length); world.add(rainMesh);
+const inGlass=[]; { const r=rng(9); for(let i=0;i<9;i++){ const a=r()*Math.PI*2, d=r()*2;
+  inGlass.push({x:GLASS_X+Math.cos(a)*d, z:Math.sin(a)*d, t0:C.glassSeedsAt+i*.07, depth:lerp(1.3,7.5,r()), s:.34+r()*.08, rx:r()*6, ry:r()*6}); } }
+const glassSeedMesh=new THREE.InstancedMesh(arilGeo,arilMat,inGlass.length); world.add(glassSeedMesh);
+
+// ---------- particles: splash at landing, fizz burst at the tab ----------
+function particles(n, mat, geo){ const m=new THREE.InstancedMesh(geo,mat,n); m.frustumCulled=false; world.add(m); return m; }
+const fizzMat=new THREE.MeshPhysicalMaterial({color:0xffffff, transparent:true, opacity:.75, roughness:.05, clearcoat:1, envMapIntensity:2});
+const ball=new THREE.SphereGeometry(1,10,8);
+const splash=[]; { const r=rng(3); for(let i=0;i<46;i++){ const a=r()*Math.PI*2; splash.push({a, v:14+r()*16, up:10+r()*14, s:.05+r()*.07}); } }
+const splashMesh=particles(splash.length, fizzMat, ball);
+const fizz=[]; { const r=rng(5); for(let i=0;i<180;i++){ const a=r()*Math.PI*2, sp=r()*7;
+  fizz.push({t0:C.popAt+r()*.9, vx:Math.cos(a)*sp, vz:Math.sin(a)*sp, vy:16+r()*26, s:.03+r()*.06, life:.5+r()*.5}); } }
+const fizzMesh=particles(fizz.length, fizzMat, ball);
+const bub=[]; { const r=rng(11); for(let i=0;i<160;i++){ const a=r()*Math.PI*2, d=Math.sqrt(r())*2.7;
+  bub.push({x:Math.cos(a)*d, z:Math.sin(a)*d, sp:2.5+r()*4, ph:r()*20, s:.04+r()*.07}); } }
+const bubMesh=particles(bub.length, fizzMat, ball);
+
+// ---------- glass, liquid, ice, pour ----------
+const GH=11, GB=.8, gR=y=>lerp(3.05,3.45,y/GH);
+const glass=new THREE.Group(); world.add(glass);
+{ const pts=[[0,0],[2.9,0],[3.05,.15],[3.45,GH],[3.33,GH],[2.93,GB+.1],[0,GB]].map(p=>new THREE.Vector2(p[0],p[1]));
+  glass.add(new THREE.Mesh(new THREE.LatheGeometry(pts,96), new THREE.MeshPhysicalMaterial({color:0xffffff, transparent:true, opacity:.07,
+    roughness:.04, clearcoat:1, envMapIntensity:2.4, side:THREE.DoubleSide, depthWrite:false}))); }
+droplets(380, 13, y=>gR(y)+.02, 1.2, GH-.6, glass);
+const liqMat=new THREE.MeshPhysicalMaterial({color:new THREE.Color(P.liquid), transparent:true, opacity:.8, roughness:.1, clearcoat:1,
+  emissive:new THREE.Color(P.liquid), emissiveIntensity:.06, envMapIntensity:1.2});
+const liquid=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,64), liqMat); glass.add(liquid);
+liquid.renderOrder=-1;
+const iceMat=new THREE.MeshPhysicalMaterial({color:0xfff6f6, transparent:true, opacity:.3, roughness:.08, clearcoat:1, envMapIntensity:1.6});
+const ice=[0,1,2].map(i=>{ const m=new THREE.Mesh(new RoundedBoxGeometry(2.1,2.1,2.1,3,.35), iceMat); glass.add(m); return m; });
+const ICE=[{x:-.9,z:.5,ry:.4,rest:1.9},{x:.8,z:-.6,ry:1.1,rest:1.9},{x:.1,z:.9,ry:.8,rest:3.9}];
+const stream=new THREE.Mesh(new THREE.CylinderGeometry(.32,.38,1,24,1,true), liqMat); world.add(stream);
+const glassShadow=shadowDisc(4.4,.8);
+
+// ---------- timeline ----------
+const T=C.times;
+const canY=t=>{ if(t<T.drop) return 60; if(t<T.land){ const k=(t-T.drop)/(T.land-T.drop); return 32*(1-k*k);} const tau=t-T.land; return tau<.16? 1.6*(tau/.16)*(1-tau/.16)*4*.25:0; };
+const canRot=track(C.canRot.map(k=>({t:k[0],v:[k[1]*Math.PI/180],e:k[2]})));
+const camT=track(C.camera.map(k=>({t:k[0],v:[...k[1],...k[2]],e:k[3]})));
+const glassX=t=>lerp(-34,GLASS_X,E.out(clamp((t-T.glassIn)/(T.glassSettle-T.glassIn))));
+const level=t=>lerp(GB,GH-1.6,E.out(clamp((t-T.pour)/(T.pourEnd-T.pour))));
+
+// captions
+const capsEl=document.getElementById('caps');
+const caps=C.captions.map(c=>{ const d=document.createElement('div'); d.className='cap';
+  d.innerHTML=`<div class="big">${c.big}</div>${c.sub?`<div class="sub" style="color:${P.accent}">${c.sub}</div>`:''}`; capsEl.appendChild(d); return {...c,el:d}; });
+const endEl=document.getElementById('end');
+endEl.querySelector('.brand').textContent=C.end.brand; endEl.querySelector('.name').textContent=C.end.name;
+endEl.querySelector('.name').style.color=P.accent; endEl.querySelector('.sub').textContent=C.end.sub;
+const urlEl=endEl.querySelector('.url'); urlEl.textContent=C.end.url; urlEl.style.background='#fff'; urlEl.style.color=P.bg1;
+
+const o=new THREE.Object3D(), Y=new THREE.Vector3(0,1,0);
+function seek(t){
+  // camera
+  const c=camT(t); cam.position.set(c[0],c[1],c[2]); cam.lookAt(c[3],c[4],c[5]);
+  // can
+  const cy=canY(t); can.position.set(0,cy,0); can.rotation.y=canRot(t)[0];
+  const tl=t-T.land; can.rotation.z = tl>0? .045*Math.sin(tl*26)*Math.exp(-tl*6) : .12;
+  can.visible=cy<50; canShadow.visible=can.visible; canShadow.material.opacity=.85*clamp(1-cy/20);
+  canShadow.scale.setScalar(1+cy/25);
+  // tab + mouth
+  const pop=clamp((t-T.tab)/(T.popAt-T.tab)); hinge.rotation.x=E.back(pop)*1.15; mouth.scale.set(lidR*.2*E.out(pop)+.001,lidR*.26*E.out(pop)+.001,1);
+  // raining seeds + the scatter when the can lands
+  rain.forEach((s,i)=>{ const tl=t-s.t0; let y=bounce(tl,s.h,250,.32)+s.s*.55;
+    const T0=Math.sqrt(2*s.h/250), tm=Math.min(Math.max(tl,0),T0+.35);
+    let x=s.x+s.vx*Math.max(0,tm-T0), z=s.z+s.vz*Math.max(0,tm-T0);
+    const d=Math.hypot(x,z), kick=Math.max(0,7.5-d);
+    if(t>T.land && kick>0){ const tau=t-T.land, v=kick*5.5; const hop=Math.max(0,v*tau-.5*250*tau*tau);
+      const push=kick*.65*E.out(clamp(tau/.55)); x+=x/d*push; z+=z/d*push; y+=hop; }
+    const spin=s.sp*Math.min(Math.max(tl,0),T0);
+    o.position.set(x,y,z); o.rotation.set(s.rx+spin,s.ry,spin*.6); o.scale.setScalar(tl<0?0:s.s); o.updateMatrix(); rainMesh.setMatrixAt(i,o.matrix); });
+  rainMesh.instanceMatrix.needsUpdate=true;
+  // splash ring on the wet floor at landing
+  splash.forEach((p,i)=>{ const tau=t-T.land, y=p.up*tau-.5*120*tau*tau;
+    if(tau<0||y<0){o.scale.setScalar(0);} else { const r=R+.3+p.v*tau*.35; o.position.set(Math.cos(p.a)*r,y,Math.sin(p.a)*r); o.scale.setScalar(p.s);}
+    o.rotation.set(0,0,0); o.updateMatrix(); splashMesh.setMatrixAt(i,o.matrix); });
+  splashMesh.instanceMatrix.needsUpdate=true;
+  // fizz out of the opened can
+  const m0=new THREE.Vector3(0,LID+.15,lidR*.62).applyAxisAngle(Y,can.rotation.y).add(can.position);
+  fizz.forEach((p,i)=>{ const tau=t-p.t0; if(tau<0||tau>p.life){o.scale.setScalar(0);} else {
+      o.position.set(m0.x+p.vx*tau, m0.y+p.vy*tau-.5*45*tau*tau, m0.z+p.vz*tau); o.scale.setScalar(p.s*(1-tau/p.life*.7)); }
+    o.updateMatrix(); fizzMesh.setMatrixAt(i,o.matrix); });
+  fizzMesh.instanceMatrix.needsUpdate=true;
+  // glass slides in, then fills
+  const gx=glassX(t); glass.position.set(gx,0,0); glass.visible=gx>-30; glassShadow.position.x=gx; glassShadow.visible=glass.visible;
+  const L=level(t), Lh=Math.max(.01,L-GB); liquid.visible=L>GB+.02;
+  liquid.scale.set(gR(GB+Lh/2)-.12,Lh,gR(GB+Lh/2)-.12); liquid.position.y=GB+Lh/2;
+  ICE.forEach((c,i)=>{ const y=Math.max(c.rest, L-.75-i*.25+.08*Math.sin(t*3+i)); ice[i].position.set(c.x,y,c.z); ice[i].rotation.set(.2*i,c.ry+.05*Math.sin(t*2+i),.1); });
+  bub.forEach((b,i)=>{ const span=Math.max(0,L-GB-.2); if(span<.3){o.scale.setScalar(0);} else {
+      o.position.set(gx+b.x,GB+.1+((t*b.sp+b.ph)%span),b.z); o.scale.setScalar(b.s);} o.updateMatrix(); bubMesh.setMatrixAt(i,o.matrix); });
+  bubMesh.instanceMatrix.needsUpdate=true;
+  // pour stream from above
+  const head=Math.max(L, 44-(t-T.pour+.12)*260), tail=t<T.pourEnd-.15?44:44-(t-T.pourEnd+.15)*260;
+  stream.visible = t>T.pour-.12 && tail>L+.1 && head<44;
+  if(stream.visible){ const top=Math.min(44,tail), bot=Math.max(L,head); stream.scale.set(1,top-bot,1); stream.position.set(gx+.4,(top+bot)/2,0); }
+  // seeds dropped into the glass sink slowly into the fizz
+  inGlass.forEach((s,i)=>{ const tau=t-s.t0; let y; if(tau<0)y=-99; else { const fall=26-.5*300*tau*tau;
+      if(fall>L) y=fall; else { const tf=Math.sqrt((26-L)*2/300); y=Math.max(GB+s.depth*.0+Math.min(s.depth,L-GB-.6), L-(tau-tf)*2.2); y=Math.min(y,L-.3); } }
+    o.position.set(s.x+(gx-GLASS_X),y,s.z); o.rotation.set(s.rx+tau,s.ry,0); o.scale.setScalar(y<-50?0:s.s); o.updateMatrix(); glassSeedMesh.setMatrixAt(i,o.matrix); });
+  glassSeedMesh.instanceMatrix.needsUpdate=true;
+  // captions: slide up 60px over .25s, fade out over .2s
+  caps.forEach(c=>{ const a=clamp((t-c.t0)/.25), b=clamp((c.t1-t)/.2), v=Math.min(a,b);
+    c.el.style.opacity=v; c.el.style.transform=`translateY(${(1-E.out(a))*60}px)`; });
+  const ea=clamp((t-C.end.t0)/.35); endEl.style.opacity=ea; endEl.style.transform=`translateY(${(1-E.out(ea))*60}px)`;
+  // render: mirrored world, then the floor, then the world
+  renderer.clear(); world.scale.y=-1; scene.updateMatrixWorld(true); renderer.render(scene,cam);
+  renderer.clearDepth(); renderer.render(floorScene,cam);
+  world.scale.y=1; scene.updateMatrixWorld(true); renderer.render(scene,cam);
+}
+window.seek=seek; window.REEL={DUR,FPS};
+await document.fonts.load('800 100px Outfit'); await document.fonts.load('900 100px Outfit'); await document.fonts.load('600 40px Outfit');
+seek(0); window.READY=true;
+if(!RENDER){ const t0=performance.now(); const loop=()=>{ seek(((performance.now()-t0)/1000)%DUR); requestAnimationFrame(loop); }; loop(); }
+</script>
+</body>
+</html>

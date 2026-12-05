@@ -1,0 +1,367 @@
+{
+ "label": "label_wrap.jpg",
+ "can": {
+  "r": 2.65,
+  "labelY0": 0.55,
+  "labelY1": 13.75
+ },
+ "palette": {
+  "bg0": "#d52b36",
+  "bg1": "#a3121d",
+  "bg2": "#5a050c",
+  "floorNear": "#9e101b",
+  "floorFar": "#4c050b",
+  "accent": "#f8d77a",
+  "liquid": "#c81d36",
+  "seed": "#a8001a"
+ },
+ "seeds": 90,
+ "glassX": -6.3,
+ "popAt": 9.0,
+ "glassSeedsAt": 11.7,
+ "times": {
+  "drop": 1.4,
+  "land": 2.0,
+  "tab": 8.55,
+  "popAt": 9.0,
+  "glassIn": 9.55,
+  "glassSettle": 10.25,
+  "pour": 10.4,
+  "pourEnd": 12.3
+ },
+ "canRot": [
+  [
+   1.4,
+   140,
+   "lin"
+  ],
+  [
+   2.0,
+   100,
+   "out"
+  ],
+  [
+   3.7,
+   60,
+   "io"
+  ],
+  [
+   4.0,
+   45,
+   "out"
+  ],
+  [
+   5.0,
+   45,
+   "lin"
+  ],
+  [
+   5.3,
+   -53.3,
+   "io"
+  ],
+  [
+   6.2,
+   -53.3,
+   "lin"
+  ],
+  [
+   6.5,
+   -309.6,
+   "io"
+  ],
+  [
+   7.4,
+   -309.6,
+   "lin"
+  ],
+  [
+   8.0,
+   -357.8,
+   "io"
+  ]
+ ],
+ "camera": [
+  [
+   0,
+   [
+    -3.5,
+    12,
+    50
+   ],
+   [
+    -3.5,
+    10,
+    0
+   ]
+  ],
+  [
+   1.4,
+   [
+    -2.6,
+    11.5,
+    46
+   ],
+   [
+    -2,
+    9.5,
+    0
+   ],
+   "io"
+  ],
+  [
+   2.0,
+   [
+    -1.6,
+    11,
+    42
+   ],
+   [
+    -1,
+    9.2,
+    0
+   ],
+   "io"
+  ],
+  [
+   3.6,
+   [
+    0,
+    10.5,
+    38
+   ],
+   [
+    0,
+    9.4,
+    0
+   ],
+   "io"
+  ],
+  [
+   4.0,
+   [
+    0,
+    11.4,
+    15
+   ],
+   [
+    0,
+    10.6,
+    0
+   ],
+   "out"
+  ],
+  [
+   5.0,
+   [
+    0.3,
+    11.2,
+    14.4
+   ],
+   [
+    0,
+    10.6,
+    0
+   ],
+   "lin"
+  ],
+  [
+   5.3,
+   [
+    0,
+    7,
+    15
+   ],
+   [
+    0,
+    6.4,
+    0
+   ],
+   "io"
+  ],
+  [
+   6.2,
+   [
+    0.3,
+    6.9,
+    14.4
+   ],
+   [
+    0,
+    6.4,
+    0
+   ],
+   "lin"
+  ],
+  [
+   6.5,
+   [
+    0,
+    3.4,
+    15
+   ],
+   [
+    0,
+    2.4,
+    0
+   ],
+   "io"
+  ],
+  [
+   7.4,
+   [
+    0.3,
+    3.2,
+    14.4
+   ],
+   [
+    0,
+    2.4,
+    0
+   ],
+   "lin"
+  ],
+  [
+   8.0,
+   [
+    0,
+    9,
+    32
+   ],
+   [
+    0,
+    9,
+    0
+   ],
+   "io"
+  ],
+  [
+   8.5,
+   [
+    0,
+    23,
+    7.5
+   ],
+   [
+    0,
+    14.4,
+    0
+   ],
+   "q"
+  ],
+  [
+   9.4,
+   [
+    0,
+    22,
+    9
+   ],
+   [
+    0,
+    14.6,
+    0
+   ],
+   "lin"
+  ],
+  [
+   10.2,
+   [
+    -3.4,
+    11.5,
+    46
+   ],
+   [
+    -3.4,
+    9.6,
+    0
+   ],
+   "io"
+  ],
+  [
+   13.3,
+   [
+    -3.4,
+    11.2,
+    44
+   ],
+   [
+    -3.4,
+    9.4,
+    0
+   ],
+   "lin"
+  ],
+  [
+   15,
+   [
+    -3.5,
+    12,
+    50
+   ],
+   [
+    -3.5,
+    10,
+    0
+   ],
+   "io"
+  ]
+ ],
+ "captions": [
+  {
+   "t0": 0.3,
+   "t1": 1.85,
+   "big": "NEW",
+   "sub": "from Brand"
+  },
+  {
+   "t0": 2.05,
+   "t1": 3.9,
+   "big": "Product Name",
+   "sub": "Range line"
+  },
+  {
+   "t0": 4.05,
+   "t1": 5.15,
+   "big": "Claim 1 (printed on label)"
+  },
+  {
+   "t0": 5.35,
+   "t1": 6.35,
+   "big": "Claim 2"
+  },
+  {
+   "t0": 6.55,
+   "t1": 7.6,
+   "big": "Claim 3"
+  },
+  {
+   "t0": 8.6,
+   "t1": 10.0,
+   "big": "Pop moment line"
+  },
+  {
+   "t0": 10.35,
+   "t1": 11.9,
+   "big": "Label line"
+  },
+  {
+   "t0": 11.95,
+   "t1": 13.3,
+   "big": "Serving line",
+   "sub": "Pack size"
+  }
+ ],
+ "end": {
+  "t0": 13.45,
+  "brand": "BRAND",
+  "name": "Product Name",
+  "sub": "Range line",
+  "url": "brand.example"
+ },
+ "_notes": {
+  "label": "Flat label art cropped to the visible wrap (not the glue overlap), 2048 px wide; u=0.5 faces camera at canRot 0.",
+  "canRot": "[t, degrees, ease]. To show a label element at texture u: degrees = -(u-0.5)*360 (subtract 360 to keep spinning one way).",
+  "heights": "Label element at texture v (0 top) sits at y = labelY1 - v*(labelY1-labelY0) cm.",
+  "camera": "[t, [x,y,z], [target x,y,z], ease to this key]. Units are cm. Start key == end key so it loops."
+ }
+}
