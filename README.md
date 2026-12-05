@@ -16,6 +16,20 @@ skills I use with Claude every time: one to **design** (sketch → 3D model you 
 *Day 2 of a cat-proof plywood stand for a 3D printer: parts assembling into the real photo, the real cut file traced
 onto the CNC, photo ↔ render flicker, and a colour roulette. All made with `maker-reel`.*
 
+## Gallery: real outputs
+
+Click any image to open the **live page**; inspectors rotate, explode and section in your browser.
+Full gallery: **https://smallwins128.github.io/maker-skills**
+
+### Lo-fi sheets (`cad-inspect`)
+<table><tr><td width="33%"><a href="https://smallwins128.github.io/maker-skills/demo/pillar-door-lofi.html"><img src="docs/gallery/pillar-door-lofi.jpg" alt="Pillar door"></a><br><b>Pillar door</b><br><sub>CNC ply + acrylic, to scale</sub></td><td width="33%"><a href="https://smallwins128.github.io/maker-skills/demo/etch-frame-lofi.html"><img src="docs/gallery/etch-frame-lofi.jpg" alt="Pen plotter frame"></a><br><b>Pen plotter frame</b><br><sub>views, end plate, section</sub></td><td width="33%"><a href="https://smallwins128.github.io/maker-skills/demo/etch-gantry-lofi.html"><img src="docs/gallery/etch-gantry-lofi.jpg" alt="Plotter gantry plates"></a><br><b>Plotter gantry plates</b><br><sub>traced from the real STL</sub></td></tr><tr><td width="33%"><a href="https://smallwins128.github.io/maker-skills/demo/fume-lofi.html"><img src="docs/gallery/fume-lofi.jpg" alt="Fume extractor bodies"></a><br><b>Fume extractor bodies</b><br><sub>3 options at true scale</sub></td><td width="33%"><a href="https://smallwins128.github.io/maker-skills/demo/fume-grilles.html"><img src="docs/gallery/fume-grilles.jpg" alt="Grille options"></a><br><b>Grille options</b><br><sub>5 printable patterns, open area</sub></td><td width="33%"><a href="https://smallwins128.github.io/maker-skills/demo/harbor-car-rack-lofi.html"><img src="docs/gallery/harbor-car-rack-lofi.jpg" alt="Car rack"></a><br><b>Car rack</b><br><sub>printed brackets on SKÅDIS</sub></td></tr></table>
+
+### 3D inspectors (`cad-inspect`)
+<table><tr><td width="33%"><a href="https://smallwins128.github.io/maker-skills/demo/pillar-inspector.html"><img src="docs/gallery/pillar-inspector.jpg" alt="3D printer stand"></a><br><b>3D printer stand</b><br><sub>15 CNC panels, doors, checks</sub></td><td width="33%"><a href="https://smallwins128.github.io/maker-skills/demo/cedar-inspector.html"><img src="docs/gallery/cedar-inspector.jpg" alt="DIN-rail enclosure"></a><br><b>DIN-rail enclosure</b><br><sub>10 PLA prints, 21/21 checks</sub></td><td width="33%"><a href="https://smallwins128.github.io/maker-skills/demo/fume-inspector.html"><img src="docs/gallery/fume-viewer.jpg" alt="Fume extractor"></a><br><b>Fume extractor</b><br><sub>PETG body, filters, grilles</sub></td></tr><tr><td width="33%"><a href="https://smallwins128.github.io/maker-skills/demo/beacon-plans.html"><img src="docs/gallery/beacon-plans.jpg" alt="Light batten arms"></a><br><b>Light batten arms</b><br><sub>3 options, tab lengths</sub></td><td width="33%"><a href="https://smallwins128.github.io/maker-skills/demo/etch-din-grip.html"><img src="docs/gallery/etch-din-grip-lofi.jpg" alt="DIN grip test coupon"></a><br><b>DIN grip test coupon</b><br><sub>slides on a real rail</sub></td><td width="33%"><a href="https://smallwins128.github.io/maker-skills/demo/shelf-inspector.html"><img src="docs/gallery/shelf-starter.jpg" alt="Starter wall shelf"></a><br><b>Starter wall shelf</b><br><sub>what a new user gets first</sub></td></tr></table>
+
+Source for the pen plotter, enclosure, fume extractor and workshop pieces (build123d models, generators):
+[smallwins128/pen-plotter/hardware](https://github.com/smallwins128/pen-plotter/tree/main/hardware).
+
 ## The skills
 
 ### `cad-inspect`: sketch it, then inspect it

@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>maker-skills gallery</title><style>
+:root{--bg:#f4f2ec;--ink:#1d1f21;--soft:#5d6266;--card:#fff;--line:#dedad0;--acc:#c2410c}
+@media (prefers-color-scheme:dark){:root{--bg:#141516;--ink:#ecebe6;--soft:#a3a6a8;--card:#1e2022;--line:#2e3134;--acc:#fb923c}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1120px;margin:0 auto;padding:32px 16px 64px}h1{font-size:clamp(28px,5vw,44px);margin:0 0 6px}
+h2{margin:40px 0 4px}p{color:var(--soft);max-width:68ch;margin:0 0 16px}a{color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;text-decoration:none;color:var(--ink);display:flex;flex-direction:column}
+.card img{width:100%;aspect-ratio:13/9;object-fit:cover;object-position:top;border-bottom:1px solid var(--line)}
+.card b{padding:10px 12px 0}.card span{padding:2px 12px 12px;color:var(--soft);font-size:14px}
+code{background:var(--card);border:1px solid var(--line);padding:1px 5px;border-radius:4px}
+</style></head><body><main>
+<h1>maker-skills gallery</h1>
+<p>Real pages made with the <a href="https://github.com/smallwins128/maker-skills">maker-skills</a> Claude Code skills
+while designing a pen plotter, a 3D printer stand, a fume extractor and workshop storage. Click any card to open the live page:
+inspectors rotate, explode and section in your browser.</p>
+<h2>Lo-fi sheets</h2><p>To-scale drafting sheets from one block of constants. Iterate here until the shape is agreed.</p>
+<div class="grid"><a class="card" href="demo/pillar-door-lofi.html"><img src="gallery/pillar-door-lofi.jpg" alt="Pillar door v14" loading="lazy"><b>Pillar door v14</b><span>CNC plywood door with acrylic windows and 45° vent slots, to scale</span></a><a class="card" href="demo/etch-frame-lofi.html"><img src="gallery/etch-frame-lofi.jpg" alt="Etch frame v4" loading="lazy"><b>Etch frame v4</b><span>Pen plotter frame: front view, end plate, section through the bar</span></a><a class="card" href="demo/etch-gantry-lofi.html"><img src="gallery/etch-gantry-lofi.jpg" alt="Etch gantry" loading="lazy"><b>Etch gantry</b><span>ACRO acrylic plates traced from the real STL, hole patterns read off</span></a><a class="card" href="demo/fume-lofi.html"><img src="gallery/fume-lofi.jpg" alt="Fume extractor bodies" loading="lazy"><b>Fume extractor bodies</b><span>Three body options side by side, true scale around the fan</span></a><a class="card" href="demo/fume-grilles.html"><img src="gallery/fume-grilles.jpg" alt="Grille options" loading="lazy"><b>Grille options</b><span>Five 3D-printable grille patterns with open area worked out</span></a><a class="card" href="demo/harbor-car-rack-lofi.html"><img src="gallery/harbor-car-rack-lofi.jpg" alt="Car rack" loading="lazy"><b>Car rack</b><span>Hot Wheels shelf on SKÅDIS: printed brackets, wood strips</span></a></div>
+<h2>3D inspectors</h2><p>One self-contained HTML page per CAD run: explode, section, part groups, weights and pass/fail checks.</p>
+<div class="grid"><a class="card" href="demo/pillar-inspector.html"><img src="gallery/pillar-inspector.jpg" alt="Pillar · 3D printer stand" loading="lazy"><b>Pillar · 3D printer stand</b><span>15 CNC ply panels, doors, castors; explode, section, checks</span></a><a class="card" href="demo/cedar-inspector.html"><img src="gallery/cedar-inspector.jpg" alt="Cedar · DIN enclosure" loading="lazy"><b>Cedar · DIN enclosure</b><span>10 PLA prints around 3 DIN rails; 21/21 checks pass</span></a><a class="card" href="demo/fume-inspector.html"><img src="gallery/fume-viewer.jpg" alt="Fume extractor" loading="lazy"><b>Fume extractor</b><span>Layered PETG body, filters and grilles, bought parts toggle</span></a><a class="card" href="demo/beacon-plans.html"><img src="gallery/beacon-plans.jpg" alt="Beacon · light arms" loading="lazy"><b>Beacon · light arms</b><span>Ladder arms for a light batten, with option tabs</span></a><a class="card" href="demo/etch-din-grip.html"><img src="gallery/etch-din-grip-lofi.jpg" alt="DIN grip coupon" loading="lazy"><b>DIN grip coupon</b><span>A test print sliding on a DIN rail before the real plates</span></a><a class="card" href="demo/shelf-inspector.html"><img src="gallery/shelf-starter.jpg" alt="Starter wall shelf" loading="lazy"><b>Starter wall shelf</b><span>What every new user gets first: lo-fi + inspector</span></a></div>
+<p style="margin-top:40px">Install: <code>/plugin marketplace add smallwins128/maker-skills</code></p>
+</main></body></html>

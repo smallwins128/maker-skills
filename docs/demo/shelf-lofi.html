@@ -1,0 +1,411 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wall shelf lo-fi</title><style>/* Lo-fi drafting sheet: tokens (light + dark), title block, views, SVG classes. From R09 Cedar lo-fi v10. */
+/* Layout: a drafting sheet. Title block, then three orthographic views to one scale (1 unit = 1 mm), then build notes. */
+:root {
+  --paper: #eef1ee;
+  --sheet: #f8faf8;
+  --grid: #dfe5e1;
+  --ink: #1d2422;
+  --ink-soft: #5b6763;
+  --steel: #b9c2bf;
+  --steel-edge: #7e8a86;
+  --pcb: #2f7a52;
+  --board-fill: #d7eadf;
+  --cardboard: #e8dcc6;
+  --accent: #1f5f8b;
+  --v12: #d9a400;
+  --v5: #c8372a;
+  --v33: #dd7419;
+  --gnd: #1d2422;
+  --lever: #f08a24;
+  --display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #121716; --sheet: #182020; --grid: #233030; --ink: #dfe7e4; --ink-soft: #93a19c;
+    --steel: #4a5654; --steel-edge: #8d9b97; --pcb: #5cc08a; --board-fill: #1d3a2c; --cardboard: #4a3f2c;
+    --accent: #6fb3e0; --v12: #f2c230; --v5: #ff6a5a; --v33: #ff9d4d; --gnd: #dfe7e4; --lever: #ff9d4d;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #121716; --sheet: #182020; --grid: #233030; --ink: #dfe7e4; --ink-soft: #93a19c;
+  --steel: #4a5654; --steel-edge: #8d9b97; --pcb: #5cc08a; --board-fill: #1d3a2c; --cardboard: #4a3f2c;
+  --accent: #6fb3e0; --v12: #f2c230; --v5: #ff6a5a; --v33: #ff9d4d; --gnd: #dfe7e4; --lever: #ff9d4d;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--paper); color: var(--ink); font: 15px/1.55 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 24px 48px;
+}
+.wrap { max-width: 1080px; margin: 0 auto; display: grid; gap: 20px; }
+header.title {
+  display: grid; grid-template-columns: 1fr auto; gap: 8px 24px; align-items: end;
+  border: 1.5px solid var(--ink); background: var(--sheet); padding: 16px 18px;
+}
+header h1 { font: 700 clamp(30px, 6vw, 46px)/1 var(--display); letter-spacing: .01em; margin: 0; text-wrap: balance; }
+header p { margin: 6px 0 0; color: var(--ink-soft); max-width: 62ch; }
+.tblock { font: 12px/1.6 var(--mono); border-left: 1.5px solid var(--ink); padding-left: 14px; white-space: nowrap; }
+.tblock b { font-weight: 500; color: var(--ink); }
+.tblock span { color: var(--ink-soft); }
+@media (max-width: 640px) { header.title { grid-template-columns: 1fr; } .tblock { border-left: 0; border-top: 1.5px solid var(--ink); padding: 10px 0 0; white-space: normal; } }
+
+.view { background: var(--sheet); border: 1px solid var(--steel-edge); padding: 12px 14px 14px; min-width: 0; }
+.view h2, .notes h2 { font: 700 20px/1.1 var(--display); letter-spacing: .04em; text-transform: uppercase; margin: 0 0 2px; }
+.view .sub { font: 12px/1.4 var(--mono); color: var(--ink-soft); margin: 0 0 8px; }
+.view .svgbox { overflow-x: auto; background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 20px 20px; }
+.view svg { display: block; width: 100%; height: auto; min-width: 520px; }
+.views2 { display: grid; grid-template-columns: 1fr 1.35fr; gap: 20px; }
+@media (max-width: 820px) { .views2 { grid-template-columns: 1fr; } }
+
+svg text { font-family: var(--mono); fill: var(--ink); }
+svg .lbl { font-size: 5px; letter-spacing: .06em; }
+svg .lblb { font-family: var(--display); font-weight: 700; font-size: 6.4px; letter-spacing: .08em; }
+svg .dim { font-size: 4.6px; fill: var(--ink-soft); }
+svg .tiny { font-size: 3.4px; }
+svg .ink { stroke: var(--ink); fill: none; stroke-width: .7; }
+svg .soft { stroke: var(--ink-soft); fill: none; stroke-width: .45; }
+svg .dash { stroke: var(--ink-soft); fill: none; stroke-width: .55; stroke-dasharray: 3 2; }
+svg .plate { fill: var(--cardboard); stroke: var(--ink); stroke-width: .8; }
+svg .rail { fill: var(--steel); stroke: var(--steel-edge); stroke-width: .6; }
+svg .railslot { fill: var(--sheet); stroke: var(--steel-edge); stroke-width: .3; }
+svg .term { fill: var(--sheet); stroke: var(--ink); stroke-width: .5; }
+svg .deck { fill: var(--cardboard); stroke: var(--ink); stroke-width: .6; opacity: .85; }
+svg .board { fill: var(--board-fill); stroke: var(--pcb); stroke-width: .7; }
+svg .hat { fill: none; stroke: var(--steel-edge); stroke-width: 1.4; stroke-linejoin: miter; }
+svg .bench { stroke: var(--ink); stroke-width: 1; }
+svg .acc { stroke: var(--accent); fill: none; stroke-width: .6; }
+svg .acctext { fill: var(--accent); }
+svg .jump { fill: none; stroke-width: 1.3; stroke-linecap: round; }
+
+.notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+@media (max-width: 760px) { .notes { grid-template-columns: 1fr; } }
+.notes section { background: var(--sheet); border: 1px solid var(--steel-edge); padding: 14px 16px; min-width: 0; }
+.notes p, .notes li { max-width: 62ch; }
+.notes ul, .notes ol { padding-left: 20px; margin: 6px 0 0; display: grid; gap: 6px; }
+.tag { font: 500 11px/1 var(--mono); padding: 3px 6px; border: 1px solid var(--ink-soft); color: var(--ink-soft); letter-spacing: .04em; white-space: nowrap; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+th { font: 500 11px/1.2 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); }
+.sw { display: inline-block; width: 10px; height: 10px; margin-right: 6px; vertical-align: -1px; border: 1px solid var(--ink-soft); }
+.tblwrap { overflow-x: auto; }
+.mono { font-family: var(--mono); font-size: 13px; }
+.unv { color: var(--ink-soft); font-style: italic; }
+
+svg .seat { fill: var(--cardboard); stroke: var(--ink); stroke-width: .5; }
+svg .clamp { fill: var(--sheet); stroke: var(--accent); stroke-width: .7; }
+svg .sleeve { fill: none; stroke: var(--accent); stroke-width: .8; stroke-dasharray: 4 2; }
+svg .hex { fill: var(--sheet); stroke: var(--ink); stroke-width: .4; }
+svg .railk { fill: none; stroke: var(--steel-edge); stroke-width: 1.6; stroke-linejoin: miter; }
+svg .hatch { fill: url(#hatch); stroke: var(--accent); stroke-width: .7; }
+.q li { margin-bottom: 4px; }
+
+svg .seat { fill: var(--cardboard); stroke: var(--ink); stroke-width: .5; }
+svg .clamp { fill: var(--sheet); stroke: var(--accent); stroke-width: .7; }
+svg .sleeve { fill: none; stroke: var(--accent); stroke-width: .8; stroke-dasharray: 4 2; }
+svg .hex { fill: var(--sheet); stroke: var(--ink); stroke-width: .4; }
+svg .railk { fill: none; stroke: var(--steel-edge); stroke-width: 1.6; stroke-linejoin: miter; }
+svg .hatch { fill: url(#hatch); stroke: var(--accent); stroke-width: .7; }
+.q li { margin-bottom: 4px; }
+
+svg .seat { fill: var(--cardboard); stroke: var(--ink); stroke-width: .5; }
+svg .clamp { fill: var(--sheet); stroke: var(--accent); stroke-width: .7; }
+svg .sleeve { fill: none; stroke: var(--accent); stroke-width: .8; stroke-dasharray: 4 2; }
+svg .hex { fill: var(--sheet); stroke: var(--ink); stroke-width: .4; }
+svg .railk { fill: none; stroke: var(--steel-edge); stroke-width: 1.6; stroke-linejoin: miter; }
+svg .hatch { fill: url(#hatch); stroke: var(--accent); stroke-width: .7; }
+.q li { margin-bottom: 4px; }
+
+svg .seat { fill: var(--cardboard); stroke: var(--ink); stroke-width: .5; }
+svg .clamp { fill: var(--sheet); stroke: var(--accent); stroke-width: .7; }
+svg .sleeve { fill: none; stroke: var(--accent); stroke-width: .8; stroke-dasharray: 4 2; }
+svg .hex { fill: var(--sheet); stroke: var(--ink); stroke-width: .4; }
+svg .railk { fill: none; stroke: var(--steel-edge); stroke-width: 1.6; stroke-linejoin: miter; }
+svg .hatch { fill: url(#hatch); stroke: var(--accent); stroke-width: .7; }
+.q li { margin-bottom: 4px; }
+
+:root { --wood: #c8955a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --wood: #a8763f; } }
+:root[data-theme="dark"] { --wood: #a8763f; }
+svg .seat { fill: var(--cardboard); stroke: var(--ink); stroke-width: .5; }
+svg .clamp { fill: var(--sheet); stroke: var(--accent); stroke-width: .7; }
+svg .sleeve { fill: none; stroke: var(--accent); stroke-width: .8; stroke-dasharray: 4 2; }
+svg .hex { fill: var(--sheet); stroke: var(--ink); stroke-width: .4; }
+svg .railk { fill: none; stroke: var(--steel-edge); stroke-width: 1.6; stroke-linejoin: miter; }
+svg .wood { fill: var(--wood); }
+svg .hatch { fill: url(#hatch); stroke: var(--accent); stroke-width: .7; }
+.q li { margin-bottom: 4px; }
+
+:root { --wood: #c8955a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --wood: #a8763f; } }
+:root[data-theme="dark"] { --wood: #a8763f; }
+svg .seat { fill: var(--cardboard); stroke: var(--ink); stroke-width: .5; }
+svg .clamp { fill: var(--sheet); stroke: var(--accent); stroke-width: .7; }
+svg .sleeve { fill: none; stroke: var(--accent); stroke-width: .8; stroke-dasharray: 4 2; }
+svg .hex { fill: var(--sheet); stroke: var(--ink); stroke-width: .4; }
+svg .railk { fill: none; stroke: var(--steel-edge); stroke-width: 1.6; stroke-linejoin: miter; }
+svg .wood { fill: var(--wood); }
+svg .hatch { fill: url(#hatch); stroke: var(--accent); stroke-width: .7; }
+.q li { margin-bottom: 4px; }
+
+:root { --wood: #c8955a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --wood: #a8763f; } }
+:root[data-theme="dark"] { --wood: #a8763f; }
+svg .seat { fill: var(--cardboard); stroke: var(--ink); stroke-width: .5; }
+svg .clamp { fill: var(--sheet); stroke: var(--accent); stroke-width: .7; }
+svg .sleeve { fill: none; stroke: var(--accent); stroke-width: .8; stroke-dasharray: 4 2; }
+svg .hex { fill: var(--sheet); stroke: var(--ink); stroke-width: .4; }
+svg .railk { fill: none; stroke: var(--steel-edge); stroke-width: 1.6; stroke-linejoin: miter; }
+svg .wood { fill: var(--wood); }
+svg .hatch { fill: url(#hatch); stroke: var(--accent); stroke-width: .7; }
+.q li { margin-bottom: 4px; }
+
+:root { --wood: #c8955a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --wood: #a8763f; } }
+:root[data-theme="dark"] { --wood: #a8763f; }
+svg .seat { fill: var(--cardboard); stroke: var(--ink); stroke-width: .5; }
+svg .clamp { fill: var(--sheet); stroke: var(--accent); stroke-width: .7; }
+svg .sleeve { fill: none; stroke: var(--accent); stroke-width: .8; stroke-dasharray: 4 2; }
+svg .hex { fill: var(--sheet); stroke: var(--ink); stroke-width: .4; }
+svg .railk { fill: none; stroke: var(--steel-edge); stroke-width: 1.6; stroke-linejoin: miter; }
+svg .wood { fill: var(--wood); }
+svg .hatch { fill: url(#hatch); stroke: var(--accent); stroke-width: .7; }
+.q li { margin-bottom: 4px; }
+
+:root { --wood: #c8955a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --wood: #a8763f; } }
+:root[data-theme="dark"] { --wood: #a8763f; }
+svg .seat { fill: var(--cardboard); stroke: var(--ink); stroke-width: .5; }
+svg .clamp { fill: var(--sheet); stroke: var(--accent); stroke-width: .7; }
+svg .sleeve { fill: none; stroke: var(--accent); stroke-width: .8; stroke-dasharray: 4 2; }
+svg .hex { fill: var(--sheet); stroke: var(--ink); stroke-width: .4; }
+svg .railk { fill: none; stroke: var(--steel-edge); stroke-width: 1.6; stroke-linejoin: miter; }
+svg .wood { fill: var(--wood); }
+svg .hatch { fill: url(#hatch); stroke: var(--accent); stroke-width: .7; }
+.q li { margin-bottom: 4px; }
+
+:root { --wood: #c8955a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --wood: #a8763f; } }
+:root[data-theme="dark"] { --wood: #a8763f; }
+svg .seat { fill: var(--cardboard); stroke: var(--ink); stroke-width: .5; }
+svg .clamp { fill: var(--sheet); stroke: var(--accent); stroke-width: .7; }
+svg .sleeve { fill: none; stroke: var(--accent); stroke-width: .8; stroke-dasharray: 4 2; }
+svg .hex { fill: var(--sheet); stroke: var(--ink); stroke-width: .4; }
+svg .railk { fill: none; stroke: var(--steel-edge); stroke-width: 1.6; stroke-linejoin: miter; }
+svg .wood { fill: var(--wood); }
+svg .hatch { fill: url(#hatch); stroke: var(--accent); stroke-width: .7; }
+.q li { margin-bottom: 4px; }
+
+:root { --wood: #c8955a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --wood: #a8763f; } }
+:root[data-theme="dark"] { --wood: #a8763f; }
+svg .seat { fill: var(--cardboard); stroke: var(--ink); stroke-width: .5; }
+svg .clamp { fill: var(--sheet); stroke: var(--accent); stroke-width: .7; }
+svg .sleeve { fill: none; stroke: var(--accent); stroke-width: .8; stroke-dasharray: 4 2; }
+svg .hex { fill: var(--sheet); stroke: var(--ink); stroke-width: .4; }
+svg .railk { fill: none; stroke: var(--steel-edge); stroke-width: 1.6; stroke-linejoin: miter; }
+svg .wood { fill: var(--wood); }
+svg .hatch { fill: url(#hatch); stroke: var(--accent); stroke-width: .7; }
+.q li { margin-bottom: 4px; }
+
+:root { --wood: #c8955a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --wood: #a8763f; } }
+:root[data-theme="dark"] { --wood: #a8763f; }
+svg .seat { fill: var(--cardboard); stroke: var(--ink); stroke-width: .5; }
+svg .clamp { fill: var(--sheet); stroke: var(--accent); stroke-width: .7; }
+svg .sleeve { fill: none; stroke: var(--accent); stroke-width: .8; stroke-dasharray: 4 2; }
+svg .hex { fill: var(--sheet); stroke: var(--ink); stroke-width: .4; }
+svg .railk { fill: none; stroke: var(--steel-edge); stroke-width: 1.6; stroke-linejoin: miter; }
+svg .wood { fill: var(--wood); }
+svg .hatch { fill: url(#hatch); stroke: var(--accent); stroke-width: .7; }
+.q li { margin-bottom: 4px; }
+
+:root { --wood: #c8955a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --wood: #a8763f; } }
+:root[data-theme="dark"] { --wood: #a8763f; }
+svg .seat { fill: var(--cardboard); stroke: var(--ink); stroke-width: .5; }
+svg .clamp { fill: var(--sheet); stroke: var(--accent); stroke-width: .7; }
+svg .sleeve { fill: none; stroke: var(--accent); stroke-width: .8; stroke-dasharray: 4 2; }
+svg .hex { fill: var(--sheet); stroke: var(--ink); stroke-width: .4; }
+svg .railk { fill: none; stroke: var(--steel-edge); stroke-width: 1.6; stroke-linejoin: miter; }
+svg .wood { fill: var(--wood); }
+svg .hatch { fill: url(#hatch); stroke: var(--accent); stroke-width: .7; }
+.q li { margin-bottom: 4px; }
+
+:root { --wood: #c8955a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --wood: #a8763f; } }
+:root[data-theme="dark"] { --wood: #a8763f; }
+svg .seat { fill: var(--cardboard); stroke: var(--ink); stroke-width: .5; }
+svg .clamp { fill: var(--sheet); stroke: var(--accent); stroke-width: .7; }
+svg .sleeve { fill: none; stroke: var(--accent); stroke-width: .8; stroke-dasharray: 4 2; }
+svg .hex { fill: var(--sheet); stroke: var(--ink); stroke-width: .4; }
+svg .railk { fill: none; stroke: var(--steel-edge); stroke-width: 1.6; stroke-linejoin: miter; }
+svg .wood { fill: var(--wood); }
+svg .hatch { fill: url(#hatch); stroke: var(--accent); stroke-width: .7; }
+.q li { margin-bottom: 4px; }
+
+:root { --wood: #c8955a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --wood: #a8763f; } }
+:root[data-theme="dark"] { --wood: #a8763f; }
+svg .seat { fill: var(--cardboard); stroke: var(--ink); stroke-width: .5; }
+svg .clamp { fill: var(--sheet); stroke: var(--accent); stroke-width: .7; }
+svg .sleeve { fill: none; stroke: var(--accent); stroke-width: .8; stroke-dasharray: 4 2; }
+svg .hex { fill: var(--sheet); stroke: var(--ink); stroke-width: .4; }
+svg .railk { fill: none; stroke: var(--steel-edge); stroke-width: 1.6; stroke-linejoin: miter; }
+svg .wood { fill: var(--wood); }
+svg .hatch { fill: url(#hatch); stroke: var(--accent); stroke-width: .7; }
+.q li { margin-bottom: 4px; }
+
+:root { --wood: #c8955a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --wood: #a8763f; } }
+:root[data-theme="dark"] { --wood: #a8763f; }
+svg .seat { fill: var(--cardboard); stroke: var(--ink); stroke-width: .5; }
+svg .clamp { fill: var(--sheet); stroke: var(--accent); stroke-width: .7; }
+svg .sleeve { fill: none; stroke: var(--accent); stroke-width: .8; stroke-dasharray: 4 2; }
+svg .hex { fill: var(--sheet); stroke: var(--ink); stroke-width: .4; }
+svg .railk { fill: none; stroke: var(--steel-edge); stroke-width: 1.6; stroke-linejoin: miter; }
+svg .wood { fill: var(--wood); }
+svg .hatch { fill: url(#hatch); stroke: var(--accent); stroke-width: .7; }
+.q li { margin-bottom: 4px; }
+
+:root { --wood: #c8955a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --wood: #a8763f; } }
+:root[data-theme="dark"] { --wood: #a8763f; }
+svg .seat { fill: var(--cardboard); stroke: var(--ink); stroke-width: .5; }
+svg .clamp { fill: var(--sheet); stroke: var(--accent); stroke-width: .7; }
+svg .sleeve { fill: none; stroke: var(--accent); stroke-width: .8; stroke-dasharray: 4 2; }
+svg .hex { fill: var(--sheet); stroke: var(--ink); stroke-width: .4; }
+svg .railk { fill: none; stroke: var(--steel-edge); stroke-width: 1.6; stroke-linejoin: miter; }
+svg .wood { fill: var(--wood); }
+svg .hatch { fill: url(#hatch); stroke: var(--accent); stroke-width: .7; }
+.q li { margin-bottom: 4px; }
+
+:root { --wood: #c8955a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --wood: #a8763f; } }
+:root[data-theme="dark"] { --wood: #a8763f; }
+svg .seat { fill: var(--cardboard); stroke: var(--ink); stroke-width: .5; }
+svg .clamp { fill: var(--sheet); stroke: var(--accent); stroke-width: .7; }
+svg .sleeve { fill: none; stroke: var(--accent); stroke-width: .8; stroke-dasharray: 4 2; }
+svg .hex { fill: var(--sheet); stroke: var(--ink); stroke-width: .4; }
+svg .railk { fill: none; stroke: var(--steel-edge); stroke-width: 1.6; stroke-linejoin: miter; }
+svg .woodf { fill: var(--wood); stroke: var(--ink); stroke-width: .45; }
+svg .nut { fill: var(--ink-soft); }
+svg .slot { fill: none; stroke: var(--ink); stroke-width: .5; stroke-dasharray: 2 1.5; }
+svg .callout { font-size: 4.2px; fill: var(--accent); font-family: var(--mono); }
+.q li { margin-bottom: 4px; }
+
+:root { --wood: #c8955a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --wood: #a8763f; } }
+:root[data-theme="dark"] { --wood: #a8763f; }
+svg .seat { fill: var(--cardboard); stroke: var(--ink); stroke-width: .5; }
+svg .clamp { fill: var(--sheet); stroke: var(--accent); stroke-width: .7; }
+svg .sleeve { fill: none; stroke: var(--accent); stroke-width: .8; stroke-dasharray: 4 2; }
+svg .hex { fill: var(--sheet); stroke: var(--ink); stroke-width: .4; }
+svg .railk { fill: none; stroke: var(--steel-edge); stroke-width: 1.6; stroke-linejoin: miter; }
+svg .woodf { fill: var(--wood); stroke: var(--ink); stroke-width: .45; }
+svg .nut { fill: var(--ink-soft); }
+svg .slot { fill: none; stroke: var(--ink); stroke-width: .5; stroke-dasharray: 2 1.5; }
+svg .callout { font-size: 4.2px; fill: var(--accent); font-family: var(--mono); }
+.q li { margin-bottom: 4px; }
+
+:root { --wood: #c8955a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --wood: #a8763f; } }
+:root[data-theme="dark"] { --wood: #a8763f; }
+svg .seat { fill: var(--cardboard); stroke: var(--ink); stroke-width: .5; }
+svg .clamp { fill: var(--sheet); stroke: var(--accent); stroke-width: .7; }
+svg .sleeve { fill: none; stroke: var(--accent); stroke-width: .8; stroke-dasharray: 4 2; }
+svg .hex { fill: var(--sheet); stroke: var(--ink); stroke-width: .4; }
+svg .railk { fill: none; stroke: var(--steel-edge); stroke-width: 1.6; stroke-linejoin: miter; }
+svg .woodf { fill: var(--wood); stroke: var(--ink); stroke-width: .45; }
+svg .nut { fill: var(--ink-soft); }
+svg .slot { fill: none; stroke: var(--ink); stroke-width: .5; stroke-dasharray: 2 1.5; }
+svg .callout { font-size: 4.2px; fill: var(--accent); font-family: var(--mono); }
+.q li { margin-bottom: 4px; }
+
+:root { --wood: #c8955a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --wood: #a8763f; } }
+:root[data-theme="dark"] { --wood: #a8763f; }
+svg .seat { fill: var(--cardboard); stroke: var(--ink); stroke-width: .5; }
+svg .clamp { fill: var(--sheet); stroke: var(--accent); stroke-width: .7; }
+svg .sleeve { fill: none; stroke: var(--accent); stroke-width: .8; stroke-dasharray: 4 2; }
+svg .hex { fill: var(--sheet); stroke: var(--ink); stroke-width: .4; }
+svg .railk { fill: none; stroke: var(--steel-edge); stroke-width: 1.6; stroke-linejoin: miter; }
+svg .woodf { fill: var(--wood); stroke: var(--ink); stroke-width: .45; }
+svg .nut { fill: var(--ink-soft); }
+svg .slot { fill: none; stroke: var(--ink); stroke-width: .5; stroke-dasharray: 2 1.5; }
+svg .callout { font-size: 4.2px; fill: var(--accent); font-family: var(--mono); }
+.q li { margin-bottom: 4px; }
+
+:root { --wood: #c8955a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --wood: #a8763f; } }
+:root[data-theme="dark"] { --wood: #a8763f; }
+svg .seat { fill: var(--cardboard); stroke: var(--ink); stroke-width: .5; }
+svg .clamp { fill: var(--sheet); stroke: var(--accent); stroke-width: .7; }
+svg .sleeve { fill: none; stroke: var(--accent); stroke-width: .8; stroke-dasharray: 4 2; }
+svg .hex { fill: var(--sheet); stroke: var(--ink); stroke-width: .4; }
+svg .railk { fill: none; stroke: var(--steel-edge); stroke-width: 1.6; stroke-linejoin: miter; }
+svg .woodf { fill: var(--wood); stroke: var(--ink); stroke-width: .45; }
+svg .nut { fill: var(--ink-soft); }
+svg .slot { fill: none; stroke: var(--ink); stroke-width: .5; stroke-dasharray: 2 1.5; }
+svg .callout { font-size: 4.2px; fill: var(--accent); font-family: var(--mono); }
+.q li { margin-bottom: 4px; }
+
+:root { --wood: #c8955a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --wood: #a8763f; } }
+:root[data-theme="dark"] { --wood: #a8763f; }
+svg .seat { fill: var(--cardboard); stroke: var(--ink); stroke-width: .5; }
+svg .clamp { fill: var(--sheet); stroke: var(--accent); stroke-width: .7; }
+svg .sleeve { fill: none; stroke: var(--accent); stroke-width: .8; stroke-dasharray: 4 2; }
+svg .hex { fill: var(--sheet); stroke: var(--ink); stroke-width: .4; }
+svg .railk { fill: none; stroke: var(--steel-edge); stroke-width: 1.6; stroke-linejoin: miter; }
+svg .woodf { fill: var(--wood); stroke: var(--ink); stroke-width: .45; }
+svg .nut { fill: var(--ink-soft); }
+svg .slot { fill: none; stroke: var(--ink); stroke-width: .5; stroke-dasharray: 2 1.5; }
+svg .callout { font-size: 4.2px; fill: var(--accent); font-family: var(--mono); }
+.q li { margin-bottom: 4px; }
+
+:root { --wood: #c8955a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --wood: #a8763f; } }
+:root[data-theme="dark"] { --wood: #a8763f; }
+svg .seat { fill: var(--cardboard); stroke: var(--ink); stroke-width: .5; }
+svg .clamp { fill: var(--sheet); stroke: var(--accent); stroke-width: .7; }
+svg .sleeve { fill: none; stroke: var(--accent); stroke-width: .8; stroke-dasharray: 4 2; }
+svg .hex { fill: var(--sheet); stroke: var(--ink); stroke-width: .4; }
+svg .railk { fill: none; stroke: var(--steel-edge); stroke-width: 1.6; stroke-linejoin: miter; }
+svg .woodf { fill: var(--wood); stroke: var(--ink); stroke-width: .45; }
+svg .nut { fill: var(--ink-soft); }
+svg .slot { fill: none; stroke: var(--ink); stroke-width: .5; stroke-dasharray: 2 1.5; }
+svg .callout { font-size: 4.2px; fill: var(--accent); font-family: var(--mono); }
+.q li { margin-bottom: 4px; }
+
+:root { --wood: #c8955a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --wood: #a8763f; } }
+:root[data-theme="dark"] { --wood: #a8763f; }
+svg .seat { fill: var(--cardboard); stroke: var(--ink); stroke-width: .5; }
+svg .clamp { fill: var(--sheet); stroke: var(--accent); stroke-width: .7; }
+svg .sleeve { fill: none; stroke: var(--accent); stroke-width: .8; stroke-dasharray: 4 2; }
+svg .hex { fill: var(--sheet); stroke: var(--ink); stroke-width: .4; }
+svg .railk { fill: none; stroke: var(--steel-edge); stroke-width: 1.6; stroke-linejoin: miter; }
+svg .woodf { fill: var(--wood); stroke: var(--ink); stroke-width: .45; }
+svg .nut { fill: var(--ink-soft); }
+svg .slot { fill: none; stroke: var(--ink); stroke-width: .5; stroke-dasharray: 2 1.5; }
+svg .callout { font-size: 4.2px; fill: var(--accent); font-family: var(--mono); }
+.q li { margin-bottom: 4px; }
+
+svg .dim { font-size: 16px; } svg .lbl { font-size: 14px; }</style></head><body><div class="wrap">
+<header class="title"><div><h1>Wall shelf · lo-fi v1</h1>
+<p>3 shelves between a top and bottom, 18 mm ply, back panel between the sides.</p></div>
+<div class="tblock"><div><span>Size</span> <b>600 W × 900 H × 250 D mm</b></div><div><span>Ply</span> <b>18 mm</b></div>
+<div><span>Status</span> <b>sketch · CAD after OK</b></div></div></header>
+<div class="view"><h2>Front · Side</h2><p class="sub">To scale, mm. The back panel sits between the sides.</p>
+<div class="svgbox"><svg viewBox="-70 -70 1150 1040" role="img" aria-label="Front and side views" style="max-height:640px"><rect class="plate" x="0.0" y="0.0" width="18.0" height="900.0"/><rect class="plate" x="582.0" y="0.0" width="18.0" height="900.0"/><rect class="plate" x="18.0" y="882.0" width="564.0" height="18.0"/><rect class="plate" x="18.0" y="662.0" width="564.0" height="18.0"/><rect class="plate" x="18.0" y="441.0" width="564.0" height="18.0"/><rect class="plate" x="18.0" y="220.0" width="564.0" height="18.0"/><rect class="plate" x="18.0" y="0.0" width="564.0" height="18.0"/><path class="soft" d="M0 -25H600M0 -29v8M600 -29v8"/><text class="dim" x="300.0" y="-28" text-anchor="middle">600</text><path class="soft" d="M-25 0V900M-29 0h8M-29 900h8"/><text class="dim" x="-29" y="450.0" text-anchor="end">900</text><path class="soft" d="M300.0 680V882M296.0 680h8M296.0 882h8"/><text class="dim" x="296.0" y="781.0" text-anchor="end">202 clear</text><g transform="translate(760 0)"><rect class="deck" x="0.0" y="0.0" width="18.0" height="900.0"/><rect class="soft" x="0.0" y="0.0" width="250.0" height="900.0"/><rect class="plate" x="18.0" y="882.0" width="232.0" height="18.0"/><rect class="plate" x="18.0" y="662.0" width="232.0" height="18.0"/><rect class="plate" x="18.0" y="441.0" width="232.0" height="18.0"/><rect class="plate" x="18.0" y="220.0" width="232.0" height="18.0"/><rect class="plate" x="18.0" y="0.0" width="232.0" height="18.0"/><path class="soft" d="M0 -25H250M0 -29v8M250 -29v8"/><text class="dim" x="125.0" y="-28" text-anchor="middle">250</text><text class="lbl" x="22" y="450.0">back 18</text></g></svg></div></div>
+<div class="notes"><section><h2>How it holds together</h2><ul><li>Shelves glued and screwed through the sides.</li>
+<li>The back panel stops racking.</li></ul></section>
+<section><h2>Need your call</h2><ol class="q"><li>Shelf spacing even, or one tall bay?</li><li>Wall cleat or brackets?</li></ol>
+<p>Say go, and CAD run 1 builds this.</p></section></div>
+</div></body></html>

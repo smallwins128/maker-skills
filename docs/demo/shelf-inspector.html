@@ -1,0 +1,133 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wall shelf inspector</title></head><body>
+<title>Wall shelf · CAD run 1</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Generic CAD inspector: model stage left, inspection column right (stacks on phones).
+   Filled by pack_inspector.py from a summary.json + STLs. No STL downloads unless the summary asks. */
+:root{--bg:#eef1ef;--panel:#ffffff;--ink:#1c2321;--mute:#5f6b67;--line:#d5dcd8;--accent:#1f6f9a;--ok:#1a7f37;--warn:#b25000;--scene:#e3e8e5;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1211;--panel:#181e1c;--ink:#e6ece9;--mute:#9aa7a2;--line:#2c3532;--accent:#5fb0dc;--ok:#3fb950;--warn:#f0883e;--scene:#141a18;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1211;--panel:#181e1c;--ink:#e6ece9;--mute:#9aa7a2;--line:#2c3532;--accent:#5fb0dc;--ok:#3fb950;--warn:#f0883e;--scene:#141a18;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 32px}
+header{max-width:1240px;margin:0 auto 10px}
+h1{font-size:26px;letter-spacing:-.02em;margin:0 0 4px;font-weight:650;text-wrap:balance}
+.sub{color:var(--mute);margin:0;font-variant-numeric:tabular-nums}
+main{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px}
+@media (max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--scene);border-radius:16px;position:relative;min-height:440px;height:68vh;overflow:hidden}
+#c{width:100%;height:100%;display:block;touch-action:none}
+.controls{position:absolute;left:10px;right:10px;bottom:10px;display:grid;gap:6px;background:color-mix(in srgb,var(--panel) 90%,transparent);backdrop-filter:blur(10px);border-radius:12px;padding:8px 12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row label{font-size:13px;color:var(--mute);min-width:56px}
+input[type=range]{flex:1;min-width:120px;accent-color:var(--accent)}
+button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:4px 11px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+aside{display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{background:var(--panel);border-radius:14px;padding:14px 16px}
+.card h2{font-size:12.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--mute);margin:0 0 8px;font-weight:600}
+.part{display:grid;grid-template-columns:18px 1fr auto;gap:8px;align-items:start;padding:6px 0;border-top:1px solid var(--line);cursor:pointer}
+.part:first-of-type{border-top:0}
+.part input{margin-top:3px;accent-color:var(--accent)}
+.part small{display:block;color:var(--mute);font-size:12.5px}
+.num{font-variant-numeric:tabular-nums;color:var(--mute);font-size:13px;text-align:right;white-space:nowrap}
+.chk{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;font-size:13.5px;padding:5px 0;border-top:1px solid var(--line)}
+.chk:first-of-type{border-top:0}
+.chk .d{grid-column:2;color:var(--mute);font-size:12.5px;font-family:var(--mono)}
+.pass{color:var(--ok);font-weight:600}.fail{color:var(--warn);font-weight:600}
+ul{margin:0;padding-left:18px}li{margin:4px 0}
+.tag{font-size:11px;border-radius:6px;padding:1px 6px;background:color-mix(in srgb,var(--warn) 15%,transparent);color:var(--warn);white-space:nowrap}
+</style>
+<header><h1 id="h1"></h1><p class="sub" id="sub"></p></header>
+<main>
+  <section class="stage">
+    <canvas id="c" aria-label="3D model"></canvas>
+    <div class="controls">
+      <div class="row"><label for="ex">Explode</label><input id="ex" type="range" min="0" max="1" step="0.01" value="0"></div>
+      <div class="row"><label for="cut">Section</label><input id="cut" type="range" min="0" max="1" step="0.005" value="1"></div>
+      <div class="row" id="views">
+        <button data-v="iso" class="on">3/4</button><button data-v="front">Front</button><button data-v="left">Left</button>
+        <button data-v="top">Top</button><button data-v="back">Back</button><button data-v="right">Right</button>
+      </div>
+    </div>
+  </section>
+  <aside>
+    <div class="card"><h2>Parts</h2><div id="groups"></div></div>
+    <div class="card"><h2>Checks</h2><div id="checks"></div></div>
+    <div id="cards"></div>
+  </aside>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+/* DATA = {q, summary: {title, sub, size:[x,y,z], up:"y"|"z", front:"+z"|..., groups:{key:{label,note,color,grams?}},
+   parts:[{name, group, color?, explode:[dx,dy,dz]}], checks:[{name,ok,detail}], cards:[{title, html}]}, meshes:{name:{v,i}}} */
+const DATA = {"q": 25.0, "summary": {"title": "Wall shelf \u00b7 CAD run 1", "sub": "600 \u00d7 900 \u00d7 250 mm \u00b7 18 mm ply \u00b7 8 panels", "size": [600, 900, 250], "q": 25, "groups": {"ply": {"label": "Plywood", "note": "18 mm", "color": "#d9b98c"}}, "parts": [{"name": "side_left", "group": "ply", "explode": [-160, 0, 0]}, {"name": "side_right", "group": "ply", "explode": [160, 0, 0]}, {"name": "back", "group": "ply", "explode": [0, 0, -180]}, {"name": "shelf_1", "group": "ply", "explode": [0, 0, 140]}, {"name": "shelf_2", "group": "ply", "explode": [0, 0, 140]}, {"name": "shelf_3", "group": "ply", "explode": [0, 0, 140]}, {"name": "shelf_4", "group": "ply", "explode": [0, 0, 140]}, {"name": "shelf_5", "group": "ply", "explode": [0, 0, 140]}], "checks": [{"name": "No parts overlap", "ok": true, "detail": "8 parts, pairwise"}, {"name": "Every panel fits the sheet", "ok": true, "detail": "2440 x 1220"}, {"name": "Shelf span", "ok": true, "detail": "564 mm (limit 800)"}], "cards": [{"title": "How it goes together", "html": "<ul><li>Shelves glue and screw between the sides.</li><li>The back squares it up.</li></ul>"}]}, "meshes": {"side_left": {"v": "AAAAAAAAAADkV2oYAADkVwAAAAAAAGoYwgEAAAAAwgHkVwAAwgHkV2oYwgEAAGoY", "i": "AAAAAAEAAAACAAAAAwAAAAEAAAAAAAAABAAAAAUAAAAGAAAABwAAAAQAAAAGAAAAAwAAAAAAAAAEAAAABwAAAAMAAAAEAAAAAQAAAAUAAAACAAAABgAAAAUAAAABAAAAAgAAAAQAAAAAAAAABQAAAAQAAAACAAAAAQAAAAMAAAAHAAAABgAAAAEAAAAHAAAA"}, "side_right": {"v": "1jgAAAAA1jjkV2oY1jjkVwAA1jgAAGoYmDoAAAAAmDrkVwAAmDrkV2oYmDoAAGoY", "i": "AAAAAAEAAAACAAAAAwAAAAEAAAAAAAAABAAAAAUAAAAGAAAABwAAAAQAAAAGAAAAAwAAAAAAAAAEAAAABwAAAAMAAAAEAAAAAQAAAAUAAAACAAAABgAAAAUAAAABAAAAAgAAAAQAAAAAAAAABQAAAAQAAAACAAAAAQAAAAMAAAAHAAAABgAAAAEAAAAHAAAA"}, "back": {"v": "wgEAAAAAwgHkV8IBwgHkVwAAwgEAAMIB1jgAAAAA1jjkVwAA1jjkV8IB1jgAAMIB", "i": "AAAAAAEAAAACAAAAAwAAAAEAAAAAAAAABAAAAAUAAAAGAAAABwAAAAQAAAAGAAAABwAAAAAAAAAEAAAABwAAAAMAAAAAAAAABgAAAAUAAAACAAAABgAAAAIAAAABAAAABQAAAAAAAAACAAAABQAAAAQAAAAAAAAABgAAAAEAAAADAAAABgAAAAMAAAAHAAAA"}, "shelf_1": {"v": "wgEAAGoYwgHCAcIBwgEAAMIBwgHCAWoY1jgAAGoY1jgAAMIB1jjCAcIB1jjCAWoY", "i": "AAAAAAEAAAACAAAAAAAAAAMAAAABAAAABAAAAAUAAAAGAAAABAAAAAYAAAAHAAAABQAAAAAAAAACAAAABAAAAAAAAAAFAAAABgAAAAEAAAADAAAABwAAAAYAAAADAAAABgAAAAIAAAABAAAABgAAAAUAAAACAAAABwAAAAMAAAAAAAAABwAAAAAAAAAEAAAA"}, "shelf_2": {"v": "wgF8FWoYwgE+F8IBwgF8FcIBwgE+F2oY1jh8FWoY1jh8FcIB1jg+F8IB1jg+F2oY", "i": "AAAAAAEAAAACAAAAAAAAAAMAAAABAAAABAAAAAUAAAAGAAAABAAAAAYAAAAHAAAABQAAAAAAAAACAAAABAAAAAAAAAAFAAAABgAAAAEAAAADAAAABwAAAAYAAAADAAAABgAAAAIAAAABAAAABgAAAAUAAAACAAAABwAAAAMAAAAAAAAABwAAAAAAAAAEAAAA"}, "shelf_3": {"v": "wgERK2oYwgHTLMIBwgERK8IBwgHTLGoY1jgRK2oY1jgRK8IB1jjTLMIB1jjTLGoY", "i": "AAAAAAEAAAACAAAAAAAAAAMAAAABAAAABAAAAAUAAAAGAAAABAAAAAYAAAAHAAAABQAAAAAAAAACAAAABAAAAAAAAAAFAAAABgAAAAEAAAADAAAABwAAAAYAAAADAAAABgAAAAIAAAABAAAABgAAAAUAAAACAAAABwAAAAMAAAAAAAAABwAAAAAAAAAEAAAA"}, "shelf_4": {"v": "wgGmQGoYwgFoQsIBwgGmQMIBwgFoQmoY1jimQGoY1jimQMIB1jhoQsIB1jhoQmoY", "i": "AAAAAAEAAAACAAAAAAAAAAMAAAABAAAABAAAAAUAAAAGAAAABAAAAAYAAAAHAAAABQAAAAAAAAACAAAABAAAAAAAAAAFAAAABgAAAAEAAAADAAAABwAAAAYAAAADAAAABgAAAAIAAAABAAAABgAAAAUAAAACAAAABwAAAAMAAAAAAAAABwAAAAAAAAAEAAAA"}, "shelf_5": {"v": "wgEiVmoYwgHkV8IBwgEiVsIBwgHkV2oY1jgiVmoY1jgiVsIB1jjkV8IB1jjkV2oY", "i": "AAAAAAEAAAACAAAAAAAAAAMAAAABAAAABAAAAAUAAAAGAAAABAAAAAYAAAAHAAAABQAAAAAAAAACAAAABAAAAAAAAAAFAAAABgAAAAEAAAADAAAABwAAAAYAAAADAAAABgAAAAIAAAABAAAABgAAAAUAAAACAAAABwAAAAMAAAAAAAAABwAAAAAAAAAEAAAA"}}};
+const S = DATA.summary;
+document.getElementById("h1").textContent = S.title;
+document.getElementById("sub").textContent = S.sub || "";
+const canvas = document.getElementById("c");
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.localClippingEnabled = true;
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(28, 1, 1, 8000);
+const ctl = new THREE.OrbitControls(cam, canvas); ctl.enableDamping = true;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x7d8580, 0.8));
+const key = new THREE.DirectionalLight(0xffffff, 0.75); key.position.set(-300, 420, 380); scene.add(key);
+const rim = new THREE.DirectionalLight(0xffffff, 0.35); rim.position.set(380, 150, -300); scene.add(rim);
+const clip = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 1e5);
+const root = new THREE.Group(); scene.add(root);
+if (S.up === "z") root.rotation.x = -Math.PI / 2;
+const [W, H, D] = S.size; root.position.set(-W/2, -H/2, -D/2);
+function b64(s, T){const b=atob(s), u=new Uint8Array(b.length); for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i); return new T(u.buffer);}
+function mat(color, o={}){ return new THREE.MeshStandardMaterial(Object.assign({color, roughness:.55, metalness:.08, side:THREE.DoubleSide, clippingPlanes:[clip]}, o)); }
+const mats = {};
+const objs = {}, groupObjs = {};
+S.parts.forEach(p => {
+  const g = S.groups[p.group] || {color:"#999999"};
+  const col = p.color || g.color, kmat = col + (g.ghost ? "g" : "");
+  mats[kmat] ||= mat(new THREE.Color(col), g.ghost ? {transparent:true, opacity:.22, depthWrite:false} : (g.metal ? {metalness:.3, roughness:.4} : {}));
+  const m = DATA.meshes[p.name], v = b64(m.v, Int16Array), idx = b64(m.i, Uint32Array);
+  const pos = new Float32Array(v.length); for (let i=0;i<v.length;i++) pos[i] = v[i] / DATA.q;
+  const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(pos, 3)); geo.setIndex(new THREE.BufferAttribute(idx, 1));
+  const flat = geo.toNonIndexed(); flat.computeVertexNormals();
+  const grp = new THREE.Group(); grp.add(new THREE.Mesh(flat, mats[kmat])); root.add(grp);
+  objs[p.name] = {grp, p}; (groupObjs[p.group] ||= []).push(grp);
+});
+function layout(e){ Object.values(objs).forEach(({grp, p}) => { const d = p.explode || [0,0,0]; grp.position.set(d[0]*e, d[1]*e, d[2]*e); }); }
+const ex = document.getElementById("ex"); ex.oninput = () => layout(+ex.value); layout(0);
+document.getElementById("cut").oninput = e => { const t = +e.target.value; clip.constant = t >= 0.999 ? 1e5 : (-W/2 - 10) + t*(W + 20); };
+const gl = document.getElementById("groups");
+Object.entries(S.groups).forEach(([k, g]) => {
+  if (!groupObjs[k]) return;
+  const row = document.createElement("label"); row.className = "part";
+  row.innerHTML = `<input type="checkbox" checked><span><b></b><small></small></span><span class="num"></span>`;
+  row.querySelector("b").textContent = g.label; row.querySelector("small").textContent = g.note || "";
+  row.querySelector(".num").textContent = g.grams ? `~${g.grams} g` : "";
+  row.querySelector("input").onchange = e => groupObjs[k].forEach(o => o.visible = e.target.checked);
+  gl.appendChild(row);
+});
+const ck = document.getElementById("checks");
+(S.checks || []).forEach(c => {
+  const d = document.createElement("div"); d.className = "chk";
+  d.innerHTML = `<span class="${c.ok?"pass":"fail"}">${c.ok?"Pass":"Fail"}</span><span></span><span class="d"></span>`;
+  d.children[1].textContent = c.name; d.querySelector(".d").textContent = c.detail; ck.appendChild(d);
+});
+const cards = document.getElementById("cards");
+(S.cards || []).forEach(c => { const d = document.createElement("div"); d.className = "card"; d.style.marginBottom = "12px";
+  d.innerHTML = `<h2></h2>` + c.html; d.querySelector("h2").textContent = c.title; cards.appendChild(d); });
+function view(v){
+  document.querySelectorAll("#views button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  const d = 2.5 * Math.max(W, H, D) + 300;  // far enough that tall models fit the stage
+  const at = {iso:[-d*.55,d*.38,d*.75], front:[0,0,d], left:[-d,0,0], right:[d,0,0], top:[0,d,0.01], back:[0,30,-d]}[v];
+  cam.position.set(at[0], at[1] - 0.1*H, at[2]); ctl.target.set(0, -0.1*H, 0); ctl.update();
+}
+document.querySelectorAll("#views button").forEach(b => b.onclick = () => view(b.dataset.v));
+view("iso");
+function resize(){ const r = canvas.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); cam.aspect = r.width / r.height; cam.updateProjectionMatrix(); }
+new ResizeObserver(resize).observe(canvas); resize();
+(function loop(){ ctl.update(); renderer.render(scene, cam); requestAnimationFrame(loop); })();
+</script>
+
+</body></html>
