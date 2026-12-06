@@ -1,0 +1,44 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=block');
+
+:root{
+  --ink:#0d1b2a; --ink2:#132a40; --grid:rgba(120,170,220,.10); --grid2:rgba(120,170,220,.20);
+  --paper:#f4f2ec; --ply:#e9c58d; --orange:#ff6b1a; --green:#3ddc84; --blue:#6fb7ff; --muted:#9fb3c8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1600px;height:1000px;overflow:hidden}
+body{
+  background:
+    radial-gradient(ellipse 900px 600px at 78% 40%, rgba(111,183,255,.14), transparent 70%),
+    radial-gradient(ellipse 700px 500px at 10% 100%, rgba(255,107,26,.10), transparent 70%),
+    linear-gradient(var(--grid2) 1px, transparent 1px) 0 0/100px 100px,
+    linear-gradient(90deg, var(--grid2) 1px, transparent 1px) 0 0/100px 100px,
+    linear-gradient(var(--grid) 1px, transparent 1px) 0 0/20px 20px,
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0/20px 20px,
+    var(--ink);
+  color:#fff; font-family:Inter,system-ui,sans-serif; position:relative;
+}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.cond{font-family:'Barlow Condensed',Impact,sans-serif}
+.kicker{font-family:'JetBrains Mono',monospace;font-size:20px;letter-spacing:.18em;text-transform:uppercase;color:var(--orange);font-weight:700}
+h1{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:112px;line-height:.9;letter-spacing:-.01em;text-transform:uppercase}
+h1 em{font-style:normal;color:var(--ply)}
+h2{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:92px;line-height:.92;text-transform:uppercase}
+h2 em{font-style:normal;color:var(--ply)}
+.lede{font-size:28px;line-height:1.4;color:#d6e2ee;max-width:560px}
+.brand{position:absolute;left:72px;bottom:52px;display:flex;align-items:center;gap:14px;font-family:'JetBrains Mono',monospace;font-size:20px;color:var(--muted)}
+.brand b{color:#fff;font-weight:700}
+.brand .dot{width:12px;height:12px;border-radius:3px;background:var(--orange)}
+.sheet{position:absolute;border-radius:14px;overflow:hidden;background:#fff;
+  box-shadow:0 2px 0 rgba(255,255,255,.08) inset,0 40px 80px rgba(0,0,0,.55),0 10px 24px rgba(0,0,0,.35)}
+.sheet img{display:block;width:100%;height:100%;object-fit:cover;object-position:top left}
+.chip{display:inline-flex;align-items:center;gap:10px;padding:12px 20px;border-radius:999px;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);font-family:'JetBrains Mono',monospace;font-size:20px;color:#fff;backdrop-filter:blur(6px)}
+.chip i{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green)}
+.callout{position:absolute;font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;color:var(--ink);
+  background:var(--ply);padding:10px 16px;border-radius:8px;box-shadow:0 12px 30px rgba(0,0,0,.4);white-space:nowrap}
+.callout.o{background:var(--orange);color:#fff}
+.callout.g{background:var(--green)}
+.dim{position:absolute;height:2px;background:var(--ply);opacity:.9}
+.dim::before,.dim::after{content:"";position:absolute;top:-9px;width:2px;height:20px;background:var(--ply)}
+.dim::before{left:0}.dim::after{right:0}
+.dimlabel{position:absolute;font-family:'JetBrains Mono',monospace;font-size:18px;color:var(--ply);transform:translate(-50%,-140%)}
