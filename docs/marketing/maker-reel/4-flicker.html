@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>
+.left{position:absolute;left:72px;top:110px;width:620px}
+.left h2{margin:20px 0 28px}
+ol{list-style:none;margin-top:34px;display:flex;flex-direction:column;gap:18px}
+li{display:flex;gap:16px;align-items:flex-start;font-size:23px;line-height:1.35;color:#d6e2ee}
+li b{flex:none;font-family:'JetBrains Mono';font-size:17px;color:var(--ink);background:var(--ply);padding:6px 10px;border-radius:6px;margin-top:2px}
+.p1{left:770px;top:110px;width:360px;height:640px;transform:rotate(-3deg)}
+.p2{left:1170px;top:150px;width:360px;height:640px;transform:rotate(3deg)}
+.flash{position:absolute;left:1112px;top:400px;font-family:'Barlow Condensed';font-weight:800;font-size:96px;color:var(--orange);z-index:4;text-shadow:0 10px 30px rgba(0,0,0,.6)}
+</style></head><body>
+<div class="left">
+  <div class="kicker">Photo flicker</div>
+  <h2>Your photo. <em>Your render.</em> Same camera.</h2>
+  <p class="lede">Snap one phone photo of the real build. The reel jump-cuts between it and a recoloured render from the exact same angle: a looping GIF people watch twice.</p>
+  <ol>
+    <li><b>01</b>Claude solves your phone’s camera from a few landmarks</li>
+    <li><b>02</b>Renders the model from that angle, with a soft shadow</li>
+    <li><b>03</b>Paints the real object out, so no old edges peek through</li>
+  </ol>
+</div>
+<div class="phone p1"><img src="frames/flick_01.jpg"></div>
+<div class="tag" style="left:820px;top:780px;transform:rotate(-3deg)">REAL PHOTO</div>
+<div class="flash">⇄</div>
+<div class="phone p2"><img src="frames/flick_04.jpg"></div>
+<div class="tag o" style="left:1250px;top:820px;transform:rotate(3deg)">RENDER · NAVY + WHITE</div>
+<div class="brand"><span class="dot"></span><b>smallwins128</b> · maker-reel</div>
+</body></html>
