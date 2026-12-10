@@ -1,0 +1,56 @@
+{
+ "_note": "Rules of thumb, not measurements. Tolerances are [minus, plus] in mm from nominal. A measured value from the user always wins: record it with Dims.given(..., tol=(0, 0)) or a small measured spread. Tune these after every test coupon.",
+ "materials": {
+  "ply_mr":    {"what": "Plywood (MR / BWR, sold as 6-18 mm)", "t_tol": [-0.8, 0.5], "note": "Labelled thickness is rarely real: '12 mm' sheets measured 11.2-12.6. Varies across one sheet; measure 3 spots."},
+  "ply_birch": {"what": "Birch / Baltic ply", "t_tol": [-0.4, 0.3], "note": "Metric birch runs slightly under nominal."},
+  "mdf":       {"what": "MDF", "t_tol": [-0.3, 0.3], "note": "Swells at cut edges in humidity; seal before fitting."},
+  "acrylic":   {"what": "Cast acrylic sheet", "t_tol": [-0.3, 0.3], "note": "Extruded acrylic can be ±10% of thickness; cast is tighter."},
+  "pla":       {"what": "PLA print", "t_tol": [-0.1, 0.2], "shrink_pct": 0.3, "note": "Holes print small; outer walls print slightly large (elephant foot on the first layer)."},
+  "petg":      {"what": "PETG print", "t_tol": [-0.1, 0.25], "shrink_pct": 0.4, "note": "Strings and blobs; give sliding fits a little more."},
+  "al_extrusion": {"what": "Aluminium extrusion / bar", "t_tol": [-0.15, 0.15], "note": "Cut length depends on the saw: ±0.5 hacksaw, ±0.1 cold saw."},
+  "steel_rod": {"what": "Bright steel rod / shaft", "t_tol": [-0.05, 0.0], "note": "Usually slightly under nominal (h-tolerance)."}
+ },
+ "processes": {
+  "fdm": {
+   "what": "FDM 3D print (0.4 mm nozzle)",
+   "position_tol": [-0.2, 0.2],
+   "min_wall": 0.8, "min_hole": 2.0,
+   "fits": {
+    "press":    {"v": 0.1,  "what": "Press fit: gap per side, hole over pin"},
+    "snug":     {"v": 0.2,  "what": "Snug fit: pushes in by hand, stays"},
+    "slide":    {"v": 0.3,  "what": "Sliding fit: moves freely, lids and drawers"},
+    "loose":    {"v": 0.5,  "what": "Loose fit: drops in"},
+    "hole_over_screw": {"v": 0.3, "what": "Clearance hole over a screw's nominal size (M3 -> 3.3)"},
+    "heat_insert": {"v": -0.1, "what": "Heat-set insert hole vs insert's stated hole size"}
+   }
+  },
+  "cnc_router": {
+   "what": "CNC router, sheet goods (6.35 mm bit)",
+   "position_tol": [-0.3, 0.3],
+   "min_inside_radius": 3.2, "min_slot": 6.5,
+   "fits": {
+    "slot_over_t":   {"v": 1.0, "what": "Slot width over measured sheet thickness (t + 0.5 was mallet-tight)"},
+    "slot_over_t_measured": {"v": 0.6, "what": "Slot over a thickness measured at the joint itself"},
+    "tab_length_extra": {"v": 1.0, "what": "Through-tab sticks out past the face, sand flush"},
+    "hole_over_dowel": {"v": 0.3, "what": "Hole over a dowel or bolt"}
+   }
+  },
+  "laser": {
+   "what": "Laser cutter (3-6 mm sheet)",
+   "position_tol": [-0.1, 0.1],
+   "kerf": [0.15, 0.25],
+   "fits": {
+    "slot_over_t": {"v": 0.1, "what": "Slot over measured thickness, after kerf compensation"},
+    "press":       {"v": 0.0, "what": "Friction fit, kerf compensated"}
+   }
+  },
+  "hand_saw": {
+   "what": "Hand or circular saw, drill",
+   "position_tol": [-1.0, 1.0],
+   "fits": {
+    "hole_over_screw": {"v": 0.5, "what": "Pilot / clearance hole over screw size"},
+    "gap_between_parts": {"v": 2.0, "what": "Gap to leave where hand-cut parts meet a fixed thing (wall, appliance)"}
+   }
+  }
+ }
+}

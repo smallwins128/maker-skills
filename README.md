@@ -36,6 +36,10 @@ Source for the pen plotter, enclosure, fume extractor and workshop pieces (build
 ### `cad-inspect`: sketch it, then inspect it
 - **Lo-fi drafting sheet:** to-scale side/front/top views, details and dims, generated from one block of
   constants, ending with "Need your call" questions. Iterate 10 times in an afternoon.
+- **Dimensions you confirm:** every number our guess is drawn amber with a "?" in each view. Tick the true ones,
+  type the real value where it's wrong, press "Copy for Claude" and paste: those become fixed constraints.
+- **Tolerances, not just nominals:** material thickness spread (plywood labelled 12 is often 11.2-12.6), process
+  tolerances and fits for FDM, CNC router, laser and hand tools, and worst-case fit checks for every slot, lid and joint.
 - **3D CAD inspector:** a single HTML page (three.js) with an explode slider, section cut, part groups,
   weights and pass/fail design checks (overlaps, bed/sheet fit, clearances). Share one link.
 - Then print-ready STLs or CNC DXFs, only after you say go.
@@ -83,7 +87,7 @@ setup and render commands to run outside Claude Code's sandbox (headless Chromiu
 ## Layout
 ```
 plugins/maker-skills/skills/
-  cad-inspect/   SKILL.md · LEARNINGS.md · scripts/ (setup.sh, shot.py) · assets/ (starter shelf, lo-fi CSS, inspector template + packer, examples)
+  cad-inspect/   SKILL.md · LEARNINGS.md · scripts/ (setup.sh, shot.py) · assets/ (starter shelf, dims.py + tolerances.json, lo-fi CSS, inspector template + packer, examples)
   maker-reel/    SKILL.md · LEARNINGS.md · references/ · scripts/ (setup.sh, render_reel.py, photo_match/, assembly/) · templates/
 ```
 

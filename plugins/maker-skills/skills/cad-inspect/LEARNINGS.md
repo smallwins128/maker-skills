@@ -23,3 +23,6 @@ Dated lines, newest last. Add one after each run when something surprised you.
   mallet and a second person, and the piece can't come apart again. Default slot = t + 1.0 unless the real sheet is
   measured, cut a test coupon first, offer a light wedge instead of a press fit, and plan finishing for an assembled
   piece (or paint before assembly).
+- 2026-12-10: feedback from a maker: the useful thing is a quick way to tell the model which dimensions are true.
+  Show unconfirmed dims in every view, let the user tick them on the page and paste one line back; treat confirmed
+  ones as constraints. Add material and process tolerances and a worst-case fit check rather than nominal-only.
