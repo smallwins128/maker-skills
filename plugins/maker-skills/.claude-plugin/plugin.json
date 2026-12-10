@@ -1,7 +1,7 @@
 {
   "name": "maker-skills",
   "version": "0.1.0",
-  "description": "Claude Code skills for makers: lo-fi drafting sheets and 3D CAD inspectors (cad-inspect), and build-in-public reels from your models and photos (maker-reel).",
+  "description": "Claude Code skills for makers: lo-fi drafting sheets and 3D CAD inspectors (cad-inspect), build-in-public reels from your models and photos (maker-reel), and flat-pack assembly manuals from your STL files (build-book).",
   "author": { "name": "smallwins128" },
   "license": "MIT",
   "keywords": ["cad", "3d", "build123d", "three.js", "cnc", "furniture", "reels", "instagram", "build-in-public"]

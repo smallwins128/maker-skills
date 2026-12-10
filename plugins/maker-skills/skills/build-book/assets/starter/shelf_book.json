@@ -3,7 +3,7 @@
   "subtitle": "Build book · plywood wall shelf",
   "tagline": "Five shelves, two sides and a back. Two people, one afternoon.",
   "meta": ["cad-inspect starter shelf, CAD run 1", "600 × 900 × 250 mm · 18 mm ply · 8 panels"],
-  "stl_dir": "out/shelf",
+  "stl_dir": "shelf_stl",
   "up": "y",
   "names": {
     "P1": "side 900 × 250",

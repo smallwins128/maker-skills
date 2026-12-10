@@ -4,3 +4,4 @@ __pycache__/
 *.mp4
 out/
 .DS_Store
+dist/
